@@ -1,4 +1,4 @@
-﻿
+
 #nullable disable
 namespace Vintagestory.API.Client
 {
@@ -26,6 +26,18 @@ namespace Vintagestory.API.Client
         {
             CustomMeshDataPartFloat cloned = new CustomMeshDataPartFloat();
             cloned.SetFrom(this);
+            return cloned;
+        }
+
+        /// <summary>
+        /// Creates a clone of this collection of data parts, compactly
+        /// </summary>
+        /// <param name="compactExtraData"></param>
+        /// <returns></returns>
+        public CustomMeshDataPartFloat CloneCompact()
+        {
+            CustomMeshDataPartFloat cloned = new CustomMeshDataPartFloat();
+            cloned.SetFromCompact(this);
             return cloned;
         }
 

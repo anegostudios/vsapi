@@ -24,6 +24,9 @@
 
 using Cairo;
 using System;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 #nullable disable
 
@@ -399,6 +402,61 @@ namespace Vintagestory.API.MathTools
         /// <returns>{mat4} out</returns>
         public static float[] Multiply(float[] output, float[] a, float[] b)
         {
+            if (!Vector128.IsHardwareAccelerated)
+            {
+                return multiplyScalar(output, a, b);
+            }
+            if (a.Length < 16 || b.Length < 16) throw new IndexOutOfRangeException();
+
+            ref float ar = ref MemoryMarshal.GetArrayDataReference(a);
+            ref float br = ref MemoryMarshal.GetArrayDataReference(b);
+            ref float destination = ref MemoryMarshal.GetArrayDataReference(output);
+            var a0 = Vector128.LoadUnsafe(ref ar);
+            var a1 = Vector128.LoadUnsafe(ref ar, 4);
+            var a2 = Vector128.LoadUnsafe(ref ar, 8);
+            var a3 = Vector128.LoadUnsafe(ref ar, 12);
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 0);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref destination, 0);
+            }
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 4);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref destination, 4);
+            }
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 8);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref destination, 8);
+            }
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 12);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref destination, 12);
+            }
+
+            return output;
+        }
+
+        private static float[] multiplyScalar(float[] output, float[] a, float[] b)
+        {
             float a00 = a[0]; float a01 = a[1]; float a02 = a[2]; float a03 = a[3];
             float a10 = a[4]; float a11 = a[5]; float a12 = a[6]; float a13 = a[7];
             float a20 = a[8]; float a21 = a[9]; float a22 = a[10]; float a23 = a[11];
@@ -432,6 +490,59 @@ namespace Vintagestory.API.MathTools
         }
 
         public static void Mul(Span<float> a, Span<float> b)
+        {
+            if (!Vector128.IsHardwareAccelerated)
+            {
+                multiplyScalar(a, b);
+                return;
+            }
+            if (a.Length < 16 || b.Length < 16) throw new IndexOutOfRangeException();
+
+            ref float ar = ref MemoryMarshal.GetReference(a);
+            ref float br = ref MemoryMarshal.GetReference(b);
+            var a0 = Vector128.LoadUnsafe(ref ar);
+            var a1 = Vector128.LoadUnsafe(ref ar, 4);
+            var a2 = Vector128.LoadUnsafe(ref ar, 8);
+            var a3 = Vector128.LoadUnsafe(ref ar, 12);
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 0);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref ar, 0);
+            }
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 4);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref ar, 4);
+            }
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 8);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref ar, 8);
+            }
+
+            {
+                var column = Vector128.LoadUnsafe(ref br, 12);
+                var result = a0 * Vector128.Create(column.GetElement(0));
+                result += a1 * Vector128.Create(column.GetElement(1));
+                result += a2 * Vector128.Create(column.GetElement(2));
+                result += a3 * Vector128.Create(column.GetElement(3));
+                result.StoreUnsafe(ref ar, 12);
+            }
+        }
+
+        private static void multiplyScalar(Span<float> a, Span<float> b)
         {
             float a00 = a[0]; float a01 = a[1]; float a02 = a[2]; float a03 = a[3];
             float a10 = a[4]; float a11 = a[5]; float a12 = a[6]; float a13 = a[7];
@@ -526,7 +637,26 @@ namespace Vintagestory.API.MathTools
         /// <param name="x"></param>
         /// <param name="y"></param>
         /// <param name="z"></param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Translate(Span<float> matrix, float x, float y, float z)
+        {
+            if (x == 0f && y == 0f && z == 0f) return;
+
+            if (!Vector128.IsHardwareAccelerated)
+            {
+                translateScalar(matrix, x, y, z);
+                return;
+            }
+            if (matrix.Length < 16) throw new IndexOutOfRangeException();
+
+            ref float first = ref MemoryMarshal.GetReference(matrix);
+            var translation = Vector128.LoadUnsafe(ref first) * Vector128.Create(x);
+            translation += Vector128.LoadUnsafe(ref first, 4) * Vector128.Create(y);
+            translation += Vector128.LoadUnsafe(ref first, 8) * Vector128.Create(z);
+            (Vector128.LoadUnsafe(ref first, 12) + translation).StoreUnsafe(ref first, 12);
+        }
+
+        private static void translateScalar(Span<float> matrix, float x, float y, float z)
         {
             matrix[12] += matrix[0] * x + matrix[4] * y + matrix[8] * z;
             matrix[13] += matrix[1] * x + matrix[5] * y + matrix[9] * z;
@@ -614,7 +744,25 @@ namespace Vintagestory.API.MathTools
         /// <param name="x"></param>
         /// <param name="y"></param>
         /// <param name="z"></param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Scale(Span<float> a, float x, float y, float z)
+        {
+            if (x == 1f && y == 1f && z == 1f) return;
+
+            if (!Vector128.IsHardwareAccelerated)
+            {
+                scaleScalar(a, x, y, z);
+                return;
+            }
+            if (a.Length < 12) throw new IndexOutOfRangeException();
+
+            ref float first = ref MemoryMarshal.GetReference(a);
+            (Vector128.LoadUnsafe(ref first) * Vector128.Create(x)).StoreUnsafe(ref first);
+            (Vector128.LoadUnsafe(ref first, 4) * Vector128.Create(y)).StoreUnsafe(ref first, 4);
+            (Vector128.LoadUnsafe(ref first, 8) * Vector128.Create(z)).StoreUnsafe(ref first, 8);
+        }
+
+        private static void scaleScalar(Span<float> a, float x, float y, float z)
         {
             a[0] *= x;
             a[1] *= x;
@@ -873,6 +1021,22 @@ namespace Vintagestory.API.MathTools
             return output;
         }
 
+        public static void RotateX(Span<float> a, float rad)
+        {
+            float s = GameMath.Sin(rad);
+            float c = GameMath.Cos(rad);
+            float a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
+            float a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
+            a[4] = a10 * c + a20 * s;
+            a[5] = a11 * c + a21 * s;
+            a[6] = a12 * c + a22 * s;
+            a[7] = a13 * c + a23 * s;
+            a[8] = a20 * c - a10 * s;
+            a[9] = a21 * c - a11 * s;
+            a[10] = a22 * c - a12 * s;
+            a[11] = a23 * c - a13 * s;
+        }
+
         /// <summary>
         /// Span version of RotateY, for performance
         /// </summary>
@@ -901,6 +1065,22 @@ namespace Vintagestory.API.MathTools
             a[9] = a01 * s + a21 * c;
             a[10] = a02 * s + a22 * c;
             a[11] = a03 * s + a23 * c;
+        }
+
+        public static void RotateZ(Span<float> a, float rad)
+        {
+            float s = GameMath.Sin(rad);
+            float c = GameMath.Cos(rad);
+            float a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
+            float a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
+            a[0] = a00 * c + a10 * s;
+            a[1] = a01 * c + a11 * s;
+            a[2] = a02 * c + a12 * s;
+            a[3] = a03 * c + a13 * s;
+            a[4] = a10 * c - a00 * s;
+            a[5] = a11 * c - a01 * s;
+            a[6] = a12 * c - a02 * s;
+            a[7] = a13 * c - a03 * s;
         }
 
         /// <summary>
@@ -951,6 +1131,21 @@ namespace Vintagestory.API.MathTools
         public static void RotateByXYZ(Span<float> matrix, float radX, float radY, float radZ)
         {
             if (radX == 0f && radY == 0f && radZ == 0f) return;
+            if (radY == 0f && radZ == 0f)
+            {
+                RotateX(matrix, radX);
+                return;
+            }
+            if (radX == 0f && radZ == 0f)
+            {
+                RotateY(matrix, radY);
+                return;
+            }
+            if (radX == 0f && radY == 0f)
+            {
+                RotateZ(matrix, radZ);
+                return;
+            }
             float sx = GameMath.Sin(radX);
             float cx = GameMath.Cos(radX);
             float sy = GameMath.Sin(radY);

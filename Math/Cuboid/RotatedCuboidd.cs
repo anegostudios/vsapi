@@ -51,7 +51,8 @@ namespace Vintagestory.API.MathTools
                 source.X2 + offsetX, source.Y2 + offsetY, source.Z2 + offsetZ);
             Vec3f sc = source.RotationCenter;
             rotationCenter = new Vec3d(sc.X + offsetX, sc.Y + offsetY, sc.Z + offsetZ);
-            rotationQuat = RotatedCuboidMath.FromFloatQuaternion(source.GetRotationQuaternion());
+            ReadOnlySpan<float> quaternion = source.RotationQuaternion;
+            for (int i = 0; i < 4; i++) rotationQuat[i] = quaternion[i];
             UpdateRotationFlag();
         }
 

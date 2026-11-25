@@ -1,11 +1,11 @@
-﻿using System;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
-using Newtonsoft.Json;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Util;
@@ -20,17 +20,16 @@ using Vintagestory.API.Util;
 [assembly: InternalsVisibleTo("VSTests")]
 namespace Vintagestory.API.Config
 {
+
+
     /// <summary>
     /// A service, which provides access to translated strings, based on key/value pairs read from JSON files.
     /// </summary>
     /// <seealso cref="ITranslationService" />
     public class TranslationService : ITranslationService
     {
-        internal Dictionary<string, string> entryCache = new Dictionary<string, string>();
-        private Dictionary<string, KeyValuePair<Regex, string>> regexCache = new Dictionary<string, KeyValuePair<Regex, string>>();
-        private Dictionary<string, string> wildcardCache = new Dictionary<string, string>();
+        internal Dictionary<string, TranslationEntriesBucket> buckets;
         private HashSet<string> notFound = new HashSet<string>();
-
         private IAssetManager assetManager;
         private readonly ILogger logger;
         internal bool loaded = false;
@@ -39,6 +38,7 @@ namespace Vintagestory.API.Config
         private bool modWorldConfig = false;
         public EnumLinebreakBehavior LineBreakBehavior { get; set; }
 
+        static string[] bucketKeys = { "item-", "block-", "itemdesc-", "blockdesc-", "deathmsg-" };
 
         /// <summary>
         /// Initialises a new instance of the <see cref="TranslationService" /> class.
@@ -53,6 +53,18 @@ namespace Vintagestory.API.Config
             this.logger = logger;
             this.assetManager = assetManager;
             this.LineBreakBehavior = lbBehavior;
+            this.buckets = getInitializedBuckets();
+        }
+
+        static Dictionary<string, TranslationEntriesBucket> getInitializedBuckets()
+        {
+            var buckets = new Dictionary<string, TranslationEntriesBucket>();
+            foreach (var key in bucketKeys)
+            {
+                buckets[key] = new TranslationEntriesBucket();
+            }
+            buckets["other"] = new TranslationEntriesBucket();
+            return buckets;
         }
 
         /// <summary>
@@ -71,9 +83,7 @@ namespace Vintagestory.API.Config
             loaded = true;
 
             // Don't work on dicts directly for thread safety (client and local server access the same dict)
-            var entryCache = new Dictionary<string, string>();
-            var regexCache = new Dictionary<string, KeyValuePair<Regex, string>>();
-            var wildcardCache = new Dictionary<string, string>();
+            Dictionary<string, TranslationEntriesBucket> buckets = getInitializedBuckets();
 
             var origins = assetManager.Origins;
 
@@ -83,7 +93,7 @@ namespace Vintagestory.API.Config
                 try
                 {
                     var json = asset.ToText();
-                    LoadEntries(entryCache, regexCache, wildcardCache, JsonConvert.DeserializeObject<Dictionary<string, string>>(json), asset.Location.Domain);
+                    LoadEntries(buckets, JsonConvert.DeserializeObject<Dictionary<string, string>>(json), asset.Location.Domain);
                 }
                 catch (Exception ex)
                 {
@@ -92,9 +102,7 @@ namespace Vintagestory.API.Config
                 }
             }
 
-            this.entryCache = entryCache;
-            this.regexCache = regexCache;
-            this.wildcardCache = wildcardCache;
+            this.buckets = buckets;
         }
 
         /// <summary>
@@ -110,10 +118,7 @@ namespace Vintagestory.API.Config
             loaded = true;
 
             // Don't work on dicts directly for thread safety (client and local server access the same dict)
-            var entryCache = new Dictionary<string, string>();
-            var regexCache = new Dictionary<string, KeyValuePair<Regex, string>>();
-            var wildcardCache = new Dictionary<string, string>();
-
+            Dictionary<string, TranslationEntriesBucket> buckets = getInitializedBuckets();
 
             var assetsDirectory = new DirectoryInfo(Path.Combine(assetsPath, GlobalConstants.DefaultDomain, "lang"));
             var files = assetsDirectory.EnumerateFiles($"{LanguageCode}.json", SearchOption.AllDirectories);
@@ -123,7 +128,7 @@ namespace Vintagestory.API.Config
                 try
                 {
                     var json = File.ReadAllText(file.FullName);
-                    LoadEntries(entryCache, regexCache, wildcardCache, JsonConvert.DeserializeObject<Dictionary<string, string>>(json));
+                    LoadEntries(buckets, JsonConvert.DeserializeObject<Dictionary<string, string>>(json), GlobalConstants.DefaultDomain);
                 }
                 catch (Exception ex)
                 {
@@ -132,10 +137,7 @@ namespace Vintagestory.API.Config
                 }
             }
 
-            this.entryCache = entryCache;
-            this.regexCache = regexCache;
-            this.wildcardCache = wildcardCache;
-            
+            this.buckets = buckets;
         }
 
         /// <summary>
@@ -154,9 +156,7 @@ namespace Vintagestory.API.Config
             if (lazyLoad || modPath == null || modDomain == null) return;
 
             // Don't work on dicts directly for thread safety (client and local server access the same dict)
-            var entryCache = new Dictionary<string, string>();
-            var regexCache = new Dictionary<string, KeyValuePair<Regex, string>>();
-            var wildcardCache = new Dictionary<string, string>();
+            Dictionary<string, TranslationEntriesBucket> buckets = getInitializedBuckets();
 
             var loadPaths = new Dictionary<string, string>();
             if (modPath == null && modDomain == null) loadPaths = preLoadModPaths;
@@ -174,7 +174,7 @@ namespace Vintagestory.API.Config
                         try
                         {
                             var json = File.ReadAllText(file.FullName);
-                            LoadEntries(entryCache, regexCache, wildcardCache, JsonConvert.DeserializeObject<Dictionary<string, string>>(json));
+                            LoadEntries(buckets, JsonConvert.DeserializeObject<Dictionary<string, string>>(json));
                         }
                         catch (Exception ex)
                         {
@@ -186,10 +186,13 @@ namespace Vintagestory.API.Config
                 catch { logger.Error($"Failed to find language folder: {assetsDirectory.FullName}"); }
             });
 
-            this.entryCache.AddRange(entryCache);
-            this.regexCache.AddRange(regexCache);
-            this.wildcardCache.AddRange(wildcardCache);
-
+            foreach ((string key, TranslationEntriesBucket b) in buckets)
+            {
+                var bucket = this.buckets[key];
+                bucket.entryCache.AddRange(b.entryCache);
+                bucket.regexCache.AddRange(b.regexCache);
+                bucket.wildcardCache.AddRange(b.wildcardCache);
+            }
         }
 
         protected void EnsureLoaded()
@@ -213,7 +216,7 @@ namespace Vintagestory.API.Config
             loaded = false;
         }
 
-        protected string Format(string value, params object[] args)
+        public string Format(string value, params object[] args)
         {
             if (value.ContainsFast("{p")) return PluralFormat(value, args);
             return TryFormat(value, args);
@@ -444,7 +447,8 @@ namespace Vintagestory.API.Config
         public string GetIfExists(string key, params object[] args)
         {
             EnsureLoaded();
-            return entryCache.TryGetValue(KeyWithDomain(key), out var value)
+            var bucket = getBucketForKey(buckets, key);
+            return bucket.entryCache.TryGetValue(keyWithDomain(key), out var value)
                 ? Format(value, args)
                 : null;
         }
@@ -467,10 +471,10 @@ namespace Vintagestory.API.Config
         /// Retrieves a list of all translation entries within the cache.
         /// </summary>
         /// <returns>A dictionary of localisation entries.</returns>
-        public IDictionary<string, string> GetAllEntries()
+        public IDictionary<string, TranslationEntriesBucket> GetAllBuckets()
         {
             EnsureLoaded();
-            return entryCache;
+            return buckets;
         }
 
         /// <summary>
@@ -484,7 +488,8 @@ namespace Vintagestory.API.Config
         public string GetUnformatted(string key)
         {
             EnsureLoaded();
-            bool found = entryCache.TryGetValue(KeyWithDomain(key), out var value);
+            var bucket = getBucketForKey(buckets, key);
+            bool found = bucket.entryCache.TryGetValue(keyWithDomain(key), out var value);
             return found ? value : key;
         }
 
@@ -500,10 +505,8 @@ namespace Vintagestory.API.Config
         public string GetMatching(string key, params object[] args)
         {
             EnsureLoaded();
-            var value = GetMatchingIfExists(KeyWithDomain(key), args);
-            return string.IsNullOrEmpty(value)
-                ? Format(key, args)
-                : value;
+            var value = GetMatchingIfExists(keyWithDomain(key), args);
+            return string.IsNullOrEmpty(value) ? Format(key, args) : value;
         }
 
         /// <summary>
@@ -527,11 +530,13 @@ namespace Vintagestory.API.Config
         public bool HasTranslation(string key, bool findWildcarded, bool logErrors)
         {
             EnsureLoaded();
-            var validKey = KeyWithDomain(key);
-            if (entryCache.ContainsKey(validKey)) return true;
+
+            var bucket = getBucketForKey(buckets, key);
+            var validKey = keyWithDomain(key);
+            if (bucket.entryCache.ContainsKey(validKey)) return true;
             if (!findWildcarded) return false;
-            bool result = wildcardCache.Any(pair => WildcardUtil.Match(pair.Key, validKey));
-            if (!result) result = regexCache.Values.Any(pair => pair.Key.IsMatch(validKey));
+            bool result = bucket.wildcardCache.Any(pair => WildcardUtil.Match(pair.Key, validKey));
+            if (!result) result = bucket.regexCache.Values.Any(pair => pair.Key.IsMatch(validKey));
             if (!result && logErrors && !validKey.Contains("desc-") && notFound.Add(validKey))
             {
                 logger.VerboseDebug("Lang key not found: " + validKey.Replace("{", "{{").Replace("}", "}}"));
@@ -559,43 +564,65 @@ namespace Vintagestory.API.Config
         public string GetMatchingIfExists(string key, params object[] args)
         {
             EnsureLoaded();
-            var validKey = KeyWithDomain(key);
+            var bucket = getBucketForKey(buckets, key);
+            var validKey = keyWithDomain(key);
 
-            if (entryCache.TryGetValue(validKey, out var value)) return Format(value, args);
+            if (bucket.entryCache.TryGetValue(validKey, out var value)) return Format(value, args);
 
-            foreach (var pair in wildcardCache
-                .Where(pair => WildcardUtil.Match(pair.Key, validKey)))
+            foreach (var pair in bucket.wildcardCache.Where(pair => WildcardUtil.Match(pair.Key, validKey)))
+            {
                 return Format(pair.Value, args);
+            }
 
-            return regexCache.Values
+            return bucket.regexCache.Values
                 .Where(pair => pair.Key.IsMatch(validKey))
                 .Select(pair => Format(pair.Value, args))
                 .FirstOrDefault();
         }
 
-        private void LoadEntries(Dictionary<string, string> entryCache, Dictionary<string, KeyValuePair<Regex, string>> regexCache, Dictionary<string, string> wildcardCache, Dictionary<string, string> entries, string domain = GlobalConstants.DefaultDomain)
+        private void LoadEntries(Dictionary<string, TranslationEntriesBucket> buckets, Dictionary<string, string> entries, string domain = GlobalConstants.DefaultDomain)
         {
             foreach (var entry in entries)
             {
-                LoadEntry(entryCache, regexCache, wildcardCache, entry, domain);
+                LoadEntry(buckets, entry, domain);
             }
         }
 
-        private void LoadEntry(Dictionary<string, string> entryCache, Dictionary<string, KeyValuePair<Regex, string>> regexCache, Dictionary<string, string> wildcardCache, KeyValuePair<string, string> entry, string domain = GlobalConstants.DefaultDomain)
+        private void LoadEntry(Dictionary<string, TranslationEntriesBucket> buckets, KeyValuePair<string, string> entry, string domain = GlobalConstants.DefaultDomain)
         {
-            if (entry.Key is ['^', .. var regexKey, '$'])
+            TranslationEntriesBucket bucket;
+
+            if (entry.Key is ['^', .. var key, '$'])
             {
-                regexKey = $"^{KeyWithDomain(regexKey, domain)}$";
-                regexCache[regexKey] = new(new(regexKey, RegexOptions.Compiled), entry.Value);
+                bucket = getBucketForKey(buckets, key);
+                key = $"^{keyWithDomain(key, domain)}$";
+                bucket.regexCache[key] = new(new(key, RegexOptions.Compiled), entry.Value);
                 return;
             }
 
-            var key = KeyWithDomain(entry.Key, domain);
-            if (key.CountChars('*') == 0) entryCache[key] = entry.Value;
-            else wildcardCache[key] = entry.Value;
+            bucket = getBucketForKey(buckets, entry.Key);
+            key = keyWithDomain(entry.Key, domain);
+            if (key.CountChars('*') == 0) bucket.entryCache[key] = entry.Value;
+            else bucket.wildcardCache[key] = entry.Value;
         }
 
-        private static string KeyWithDomain(string key, string domain = GlobalConstants.DefaultDomain)
+        private TranslationEntriesBucket getBucketForKey(Dictionary<string, TranslationEntriesBucket> buckets, string key)
+        {
+            int pathStart = key.IndexOf(AssetLocation.LocationSeparator) + 1;
+
+            for (int i = 0; i < bucketKeys.Length; i++)
+            {
+                if (key.StartsWithFast(bucketKeys[i], pathStart))
+                {
+                    return buckets[bucketKeys[i]];
+                }
+            }
+
+            return buckets["other"];
+        }
+
+
+        private static string keyWithDomain(string key, string domain = GlobalConstants.DefaultDomain)
         {
             if (key.Contains(AssetLocation.LocationSeparator)) return key;
             return new StringBuilder(domain)
@@ -603,10 +630,20 @@ namespace Vintagestory.API.Config
                 .Append(key)
                 .ToString();
         }
-
+        
         public void InitialiseSearch()
         {
-            regexCache.Values.Any(pair => pair.Key.IsMatch("nonsense_value_and_fairly_longgg"));   // Force compilation of all the regexCache keys on first use
+            foreach (var bucket in buckets.Values)
+            {
+                bucket.regexCache.Values.Any(pair => pair.Key.IsMatch("nonsense_value_and_fairly_longgg"));   // Force compilation of all the regexCache keys on first use
+            }
+        }
+
+        public TranslationEntriesBucket GetBucket(string bucketName)
+        {
+            EnsureLoaded();
+            buckets.TryGetValue(bucketName, out var bucket);
+            return bucket;
         }
     }
 }

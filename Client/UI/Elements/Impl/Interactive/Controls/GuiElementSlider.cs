@@ -302,7 +302,7 @@ namespace Vintagestory.API.Client
             RoundRectangle(ctx, 0, 0, alarmTextureRect.Width, alarmTextureRect.Height, GuiStyle.ElementBGRadius);
             ctx.Fill();
 
-            generateTexture(surface, ref alarmValueTexture.TextureId);
+            generateTexture(surface, ref alarmValueTexture);
             ctx.Dispose();
             surface.Dispose();
         }

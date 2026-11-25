@@ -199,6 +199,44 @@ Interface ITranslationService
 </h2>
 
 
+  <a id="Vintagestory_API_Config_ITranslationService_Format_" data-uid="Vintagestory.API.Config.ITranslationService.Format*"></a>
+
+  <h3 id="Vintagestory_API_Config_ITranslationService_Format_System_String_System_Object___" data-uid="Vintagestory.API.Config.ITranslationService.Format(System.String,System.Object[])">
+  Format(string, params object[])
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">string Format(string value, params object[] args)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>value</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>args</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Vintagestory_API_Config_ITranslationService_Get_" data-uid="Vintagestory.API.Config.ITranslationService.Get*"></a>
 
   <h3 id="Vintagestory_API_Config_ITranslationService_Get_System_String_System_Object___" data-uid="Vintagestory.API.Config.ITranslationService.Get(System.String,System.Object[])">
@@ -241,10 +279,10 @@ Interface ITranslationService
 
 
 
-  <a id="Vintagestory_API_Config_ITranslationService_GetAllEntries_" data-uid="Vintagestory.API.Config.ITranslationService.GetAllEntries*"></a>
+  <a id="Vintagestory_API_Config_ITranslationService_GetAllBuckets_" data-uid="Vintagestory.API.Config.ITranslationService.GetAllBuckets*"></a>
 
-  <h3 id="Vintagestory_API_Config_ITranslationService_GetAllEntries" data-uid="Vintagestory.API.Config.ITranslationService.GetAllEntries">
-  GetAllEntries()
+  <h3 id="Vintagestory_API_Config_ITranslationService_GetAllBuckets" data-uid="Vintagestory.API.Config.ITranslationService.GetAllBuckets">
+  GetAllBuckets()
   
   </h3>
 
@@ -253,15 +291,51 @@ Interface ITranslationService
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">IDictionary&lt;string, string&gt; GetAllEntries()</code></pre>
+    <pre><code class="lang-csharp hljs">IDictionary&lt;string, TranslationEntriesBucket&gt; GetAllBuckets()</code></pre>
   </div>
 
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2">IDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2">IDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="Vintagestory.API.Config.TranslationEntriesBucket.html">TranslationEntriesBucket</a>&gt;</dt>
     <dd><p>A dictionary of localisation entries.</p>
 </dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Config_ITranslationService_GetBucket_" data-uid="Vintagestory.API.Config.ITranslationService.GetBucket*"></a>
+
+  <h3 id="Vintagestory_API_Config_ITranslationService_GetBucket_System_String_" data-uid="Vintagestory.API.Config.ITranslationService.GetBucket(System.String)">
+  GetBucket(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">TranslationEntriesBucket GetBucket(string bucketName)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>bucketName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Vintagestory.API.Config.TranslationEntriesBucket.html">TranslationEntriesBucket</a></dt>
+    <dd></dd>
   </dl>
 
 

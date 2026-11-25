@@ -55,6 +55,12 @@ public struct ConnectorMetaData : IEquatable<ConnectorMetaData>
         TargetsForParent = targetsforparent;
     }
 
+    [ProtoAfterDeserialization]
+    public void AfterDeserialization()
+    {
+        Facing = BlockFacing.ALLFACES[FacingInt];
+    }
+
     public bool ConnectsTo(string name)
     {
         foreach (var target in Targets)

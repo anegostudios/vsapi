@@ -1,4 +1,4 @@
-﻿using Cairo;
+using Cairo;
 
 #nullable disable
 
@@ -11,7 +11,7 @@ namespace Vintagestory.API.Client
         DrawDelegateWithBounds OnDraw;
         bool interactive = false;
 
-        int texId;
+        LoadedTexture texture;
 
         /// <summary>
         /// Adds a custom drawing element to the GUI
@@ -48,7 +48,8 @@ namespace Vintagestory.API.Client
             Context ctx = new Context(surface);
 
             OnDraw(ctx, surface, Bounds);
-            generateTexture(surface, ref texId);
+            texture ??= new LoadedTexture(api);
+            generateTexture(surface, ref texture);
 
             ctx.Dispose();
             surface.Dispose();
@@ -62,7 +63,12 @@ namespace Vintagestory.API.Client
 
         public override void RenderInteractiveElements(float deltaTime)
         {
-            if (interactive) api.Render.Render2DTexture(texId, Bounds);
+            if (interactive) api.Render.Render2DTexture(texture.TextureId, Bounds);
+        }
+
+        public override void Dispose()
+        {
+            texture?.Dispose();
         }
     }
 

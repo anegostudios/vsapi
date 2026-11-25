@@ -196,6 +196,17 @@ namespace Vintagestory.API.Common
         public bool RotationSet => (flags & RotationMask) != 0;
         public bool OriginSet => (flags & OriginMask) != 0;
 
+        /// <summary>Copies the keyframe values, including independent tangent storage.</summary>
+        public AnimationKeyFrameElement Clone()
+        {
+            var clone = (AnimationKeyFrameElement)MemberwiseClone();
+            if (tangents != null)
+            {
+                clone.tangents = new TangentData { Present = tangents.Present, Values = tangents.Values };
+            }
+            return clone;
+        }
+
         internal bool IsSet(int flag)
         {
             switch (flag)

@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using Vintagestory.API.Util;
 
 #nullable disable
 
@@ -183,6 +184,35 @@ namespace Vintagestory.API.Client
             if (meshdatapart.InterleaveOffsets != null)
             {
                 InterleaveOffsets = (int[])meshdatapart.InterleaveOffsets.Clone();
+            }
+
+            InterleaveStride = meshdatapart.InterleaveStride;
+            Instanced = meshdatapart.Instanced;
+            StaticDraw = meshdatapart.StaticDraw;
+            BaseOffset = meshdatapart.BaseOffset;
+        }
+
+        /// <summary>
+        /// Sets a value from a given mesh data part.
+        /// </summary>
+        /// <param name="meshdatapart">the mesh data part for this type.</param>
+        public void SetFromCompact(CustomMeshDataPart<T> meshdatapart)
+        {
+            customAllocationSize = meshdatapart.customAllocationSize;
+            allocationSize = meshdatapart.allocationSize;
+            Count = meshdatapart.Count;
+
+            if (meshdatapart.Values != null)
+            {
+                Values = meshdatapart.Values.FastCopy(Count);
+            }
+            if (meshdatapart.InterleaveSizes != null)
+            {
+                InterleaveSizes = meshdatapart.InterleaveSizes.FastCopy(meshdatapart.InterleaveSizes.Length);
+            }
+            if (meshdatapart.InterleaveOffsets != null)
+            {
+                InterleaveOffsets = meshdatapart.InterleaveOffsets.FastCopy(meshdatapart.InterleaveOffsets.Length);
             }
 
             InterleaveStride = meshdatapart.InterleaveStride;

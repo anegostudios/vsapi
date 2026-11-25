@@ -32,6 +32,17 @@ namespace Vintagestory.API.Client
             return cloned;
         }
 
+        /// <summary>
+        /// Creates a clone of this collection of data parts.
+        /// </summary>
+        /// <returns>A clone of this collection of data parts.</returns>
+        public CustomMeshDataPartShort CloneCompact()
+        {
+            CustomMeshDataPartShort cloned = new CustomMeshDataPartShort();
+            cloned.SetFromCompact(this);
+            return cloned;
+        }
+
         public CustomMeshDataPartShort EmptyClone()
         {
             return EmptyClone(new CustomMeshDataPartShort()) as CustomMeshDataPartShort;

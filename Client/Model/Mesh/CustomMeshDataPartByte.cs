@@ -1,4 +1,4 @@
-﻿
+
 #nullable disable
 namespace Vintagestory.API.Client
 {
@@ -59,6 +59,14 @@ namespace Vintagestory.API.Client
         {
             CustomMeshDataPartByte cloned = new CustomMeshDataPartByte();
             cloned.SetFrom(this);
+            cloned.Conversion = Conversion;
+            return cloned;
+        }
+
+        public CustomMeshDataPartByte CloneCompact()
+        {
+            CustomMeshDataPartByte cloned = new CustomMeshDataPartByte();
+            cloned.SetFromCompact(this);
             cloned.Conversion = Conversion;
             return cloned;
         }

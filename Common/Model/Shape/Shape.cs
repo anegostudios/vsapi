@@ -1,10 +1,11 @@
 using Newtonsoft.Json;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using Vintagestory.API.Util;
 using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 using Vintagestory.API.MathTools;
+using Vintagestory.API.Util;
 
 #nullable disable
 
@@ -14,7 +15,7 @@ namespace Vintagestory.API.Common
     /// The base shape for all json objects.
     /// </summary>
     [JsonObject(MemberSerialization.OptIn)]
-    public class Shape
+    public class Shape : IJsonOnDeserialized
     {
         /// <summary>
         /// The collection of textures in the shape. The Dictionary keys are the texture short names, used in each ShapeElementFace
@@ -58,12 +59,13 @@ namespace Vintagestory.API.Common
         private HashSet<string> removedElementNames;
 
 
-
-        [OnDeserialized]
-        public void TrimTextureNamesAndResolveFaces(StreamingContext context)
+        public void OnDeserialized()
         {
             foreach (ShapeElement el in Elements) el.TrimTextureNamesAndResolveFaces();
         }
+
+        [OnDeserialized]
+        public void TrimTextureNamesAndResolveFaces(StreamingContext context) => OnDeserialized();
 
         /// <summary>
         /// Optional load-time diagnostic for explicit face UVs outside the declared texture dimensions.
@@ -610,6 +612,20 @@ namespace Vintagestory.API.Common
             }
         }
 
+        public static Shape TryGetFast(ICoreAPI api, AssetLocation shapePath)
+        {
+            ShapeElement.locationForLogging = shapePath;
+            try
+            {
+                return api.Assets.TryGet(shapePath)?.ToObjectFast<Shape>(shapePath.Domain);
+            }
+            catch (Exception e)
+            {
+                api.World.Logger.Error("Exception thrown when trying to load shape file {0}\n{1}", shapePath, e.Message);
+                return null;
+            }
+        }
+
         public void WalkElements(string wildcardpath, Action<ShapeElement> onElement)
         {
             walkElements(Elements, wildcardpath, onElement);
@@ -863,7 +879,8 @@ namespace Vintagestory.API.Common
 
 
         /// <summary>
-        /// Creates a deep copy of the shape. If the shape has animations, then it also resolves references and joints to ensure the cloned shape is fully initialized
+        /// Creates a copy of the shape deep enough for most operations. It does not clone element Faces or keyframe elements. 
+        /// If the shape has animations, then it also resolves references and joints to ensure the cloned shape is fully initialized
         /// </summary>
         /// <returns></returns>
         public Shape Clone()
@@ -886,6 +903,90 @@ namespace Vintagestory.API.Common
 
             return shape;
         }
+
+        /// <summary>
+        /// Creates an almost full depth clone of the shape file. JointsById and AnimationsByCrc32 are not cloned but left empty.
+        /// </summary>
+        /// <returns></returns>
+        public Shape DeepClone()
+        {
+            var shape = new Shape
+            {
+                Elements = CloneElements(),
+                Animations = CloneAnimations(),
+                TextureWidth = TextureWidth,
+                TextureHeight = TextureHeight,
+                Textures = Textures?.ToDictionary(entry => entry.Key, entry => entry.Value?.Clone()),
+                TextureSizes = TextureSizes?.ToDictionary(entry => entry.Key, entry => (int[])entry.Value?.Clone())
+            };
+
+            // CloneAnimations() copies keyframe dictionaries but shares their element values.
+            if (shape.Animations != null)
+            {
+                foreach (var animation in shape.Animations)
+                {
+                    foreach (var frame in animation.KeyFrames)
+                    {
+                        if (frame.Elements != null)
+                        {
+                            foreach (var entry in frame.Elements)
+                            {
+                                frame.Elements[entry.Key] = entry.Value.Clone();
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach (var root in shape.Elements)
+            {
+                root.WalkRecursive(element =>
+                {
+                    if (element.FacesResolved != null)
+                    {
+                        for (int i = 0; i < element.FacesResolved.Length; i++)
+                        {
+                            var face = element.FacesResolved[i];
+                            if (face == null) continue;
+                            element.FacesResolved[i] = new ShapeElementFace
+                            {
+                                Texture = face.Texture,
+                                Uv = (float[])face.Uv?.Clone(),
+                                ReflectiveMode = face.ReflectiveMode,
+                                WindMode = (sbyte[])face.WindMode?.Clone(),
+                                WindData = (sbyte[])face.WindData?.Clone(),
+                                Rotation = face.Rotation,
+                                Glow = face.Glow,
+                                Enabled = face.Enabled
+                            };
+                        }
+                    }
+
+                    if (element.AttachmentPoints != null)
+                    {
+                        for (int i = 0; i < element.AttachmentPoints.Length; i++)
+                        {
+                            var point = element.AttachmentPoints[i];
+                            element.AttachmentPoints[i] = new AttachmentPoint
+                            {
+                                ParentElement = element,
+                                Code = point.Code,
+                                PosX = point.PosX,
+                                PosY = point.PosY,
+                                PosZ = point.PosZ,
+                                RotationX = point.RotationX,
+                                RotationY = point.RotationY,
+                                RotationZ = point.RotationZ
+                            };
+                        }
+                    }
+                });
+            }
+
+            return shape;
+        }
+
+
 
         public void InitForAnimations(ILogger logger, string shapeNameForLogging, params string[] requireJointsForElements)
         {
@@ -964,5 +1065,7 @@ namespace Vintagestory.API.Common
                 }
             }
         }
+
+        
     }
 }

@@ -396,6 +396,48 @@ Interface IAsset
 
 
 
+  <a id="Vintagestory_API_Common_IAsset_ToObjectFast_" data-uid="Vintagestory.API.Common.IAsset.ToObjectFast*"></a>
+
+  <h3 id="Vintagestory_API_Common_IAsset_ToObjectFast__1_System_String_" data-uid="Vintagestory.API.Common.IAsset.ToObjectFast``1(System.String)">
+  ToObjectFast&lt;T&gt;(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>If the asset is a json file you can use this convenience method to turn it into an object using strict syntax via System.Text.Json</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">T ToObjectFast&lt;T&gt;(string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">T</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
   <a id="Vintagestory_API_Common_IAsset_ToObject_" data-uid="Vintagestory.API.Common.IAsset.ToObject*"></a>
 
   <h3 id="Vintagestory_API_Common_IAsset_ToObject__1_Newtonsoft_Json_JsonSerializerSettings_" data-uid="Vintagestory.API.Common.IAsset.ToObject``1(Newtonsoft.Json.JsonSerializerSettings)">
@@ -403,7 +445,7 @@ Interface IAsset
   
   </h3>
 
-  <div class="markdown level1 summary"><p>If the asset is a json file you can use this convenience method to turn it into an object</p>
+  <div class="markdown level1 summary"><p>If the asset is a json file you can use this convenience method to turn it into an object using forgiving syntax via Newtonsoft.Json</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

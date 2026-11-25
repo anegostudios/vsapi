@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
@@ -45,7 +46,7 @@ namespace Vintagestory.API.Common
     /// 3. done
     /// </summary>
     [JsonObject(MemberSerialization.OptIn)]
-    public class Animation
+    public class Animation : IJsonOnDeserialized
     {
         [JsonProperty]
         public int QuantityFrames;
@@ -81,9 +82,7 @@ namespace Vintagestory.API.Common
         protected HashSet<int> jointsDone = new HashSet<int>();
         public static readonly float[] reusableIdentityMatrix = Mat4f.Create();   // This will be cloned within GenerateFrame() before being modified
 
-
-        [OnDeserialized]
-        internal void OnDeserializedMethod(StreamingContext context)
+        public void OnDeserialized()
         {
             Name = Name.DeDuplicate();
             Code = (Code ?? Name).DeDuplicate();
@@ -104,6 +103,9 @@ namespace Vintagestory.API.Common
                 keyFrame.Elements = deduplicated;
             }
         }
+
+        [OnDeserialized]
+        internal void OnDeserializedMethod(StreamingContext context) => OnDeserialized();
 
 
         /// <summary>

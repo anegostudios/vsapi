@@ -419,7 +419,7 @@ namespace Vintagestory.API.Client
                 ctx.ClosePath();
                 ctx.Stroke();
 
-                generateTexture(surface, ref caretTexture.TextureId);
+                generateTexture(surface, ref caretTexture);
 
                 ctx.Dispose();
                 surface.Dispose();

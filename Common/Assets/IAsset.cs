@@ -32,12 +32,20 @@ namespace Vintagestory.API.Common
         byte[] Data { get; set; }
 
         /// <summary>
-        /// If the asset is a json file you can use this convenience method to turn it into an object
+        /// If the asset is a json file you can use this convenience method to turn it into an object using forgiving syntax via Newtonsoft.Json
         /// </summary>
         /// <typeparam name="T">Attempts to convert the asset into the given type.</typeparam>
         /// <param name="settings">Settings for the Json Serializer.</param>
         /// <returns></returns>
         T ToObject<T>(JsonSerializerSettings settings = null);
+
+        /// <summary>
+        /// If the asset is a json file you can use this convenience method to turn it into an object using strict syntax via System.Text.Json
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="settings"></param>
+        /// <returns></returns>
+        T ToObjectFast<T>(string domain);
 
         /// <summary>
         /// Turns the binary data into a UTF-8 string. Use for text files.

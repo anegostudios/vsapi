@@ -533,6 +533,7 @@ namespace Vintagestory.API.Client
                 var Flags = this.Flags;
                 for (int i = 0; i < Flags.Length; i++)
                 {
+                    if (VertexFlags.IsUnshadedNormal(Flags[i])) continue;
                     VertexFlags.UnpackNormal(Flags[i], vec);
 
                     Mat4f.MulWithVec3(matrix, vec, vec);
@@ -627,6 +628,7 @@ namespace Vintagestory.API.Client
                 var Flags = this.Flags;
                 for (int i = 0; i < Flags.Length; i++)
                 {
+                    if (VertexFlags.IsUnshadedNormal(Flags[i])) continue;
                     VertexFlags.UnpackNormal(Flags[i], inVec);
 
                     // Inlined version of above code
@@ -1820,6 +1822,17 @@ namespace Vintagestory.API.Client
         }
 
         /// <summary>
+        /// Only use this if you know what you are doing.
+        /// </summary>
+        /// <returns></returns>
+        public MeshData CloneWithCompactCustomData()
+        {
+            MeshData newMesh = CloneBasicData();
+            this.CloneExtraData(newMesh, true);
+            return newMesh;
+        }
+
+        /// <summary>
         /// Clone the basic xyz, uv, rgba and flags arrays, which are common to every chunk mesh (though not necessarily all used by individual block/item/entity models)
         /// </summary>
         private MeshData CloneBasicData()
@@ -1885,7 +1898,7 @@ namespace Vintagestory.API.Client
         /// <summary>
         /// Clone the extra mesh data fields. Some of these fields are used only by block/item meshes (some only be Microblocks). Some others are not used by all chunk meshes, though may be used by certain meshes in certain renderpasses (e.g. CustomInts). Either way, cannot sensibly be retained within the MeshDataRecycler system, must be cloned every time
         /// </summary>
-        private void CloneExtraData(MeshData dest)
+        private void CloneExtraData(MeshData dest, bool compactExtraData = false)
         {
             unchecked
             {
@@ -1927,22 +1940,22 @@ namespace Vintagestory.API.Client
 
                 if (CustomFloats != null)
                 {
-                    dest.CustomFloats = CustomFloats.Clone();
+                    dest.CustomFloats = compactExtraData ? CustomFloats.CloneCompact() : CustomFloats.Clone();
                 }
 
                 if (CustomShorts != null)
                 {
-                    dest.CustomShorts = CustomShorts.Clone();
+                    dest.CustomShorts = compactExtraData ? CustomShorts.CloneCompact() : CustomShorts.Clone();
                 }
 
                 if (CustomBytes != null)
                 {
-                    dest.CustomBytes = CustomBytes.Clone();
+                    dest.CustomBytes = compactExtraData ? CustomBytes.CloneCompact() : CustomBytes.Clone();
                 }
 
                 if (CustomInts != null)
                 {
-                    dest.CustomInts = CustomInts.Clone();
+                    dest.CustomInts = compactExtraData ? CustomInts.CloneCompact() : CustomInts.Clone();
                 }
             }
         }
@@ -1973,18 +1986,28 @@ namespace Vintagestory.API.Client
         /// </summary>
         public MeshData CloneUsingRecycler()
         {
+            return CloneUsingRecycler(false);
+        }
+
+        /// <summary>
+        /// Clone using the MeshDataRecycler, optionally copying only the used custom data values.
+        /// Compaction also applies when the mesh is too small or unsuitable for recycling.
+        /// </summary>
+        /// <param name="compactCustomData">If true, size custom data buffers to their Count instead of copying unused capacity.</param>
+        public MeshData CloneUsingRecycler(bool compactCustomData)
+        {
             int recyclableSizeInBytes = VerticesCount * BaseSizeInBytes;
             if (recyclableSizeInBytes < MeshDataRecycler.MinimumSizeForRecycling ||
                 Uv == null || Rgba == null || Flags == null ||
                 VerticesPerFace != StandardVerticesPerFace ||
-                IndicesPerFace != StandardIndicesPerFace) return Clone();   // non-pooled behavior for small ones or non-standard ones - testing and breakpointing in vanilla, we didn't find any non-standard ones
+                IndicesPerFace != StandardIndicesPerFace) return compactCustomData ? CloneWithCompactCustomData() : Clone();   // non-pooled behavior for small ones or non-standard ones - testing and breakpointing in vanilla, we didn't find any non-standard ones
 
             int requiredSize = Math.Max(VerticesCount, ((IndicesCount + StandardIndicesPerFace - 1) / StandardIndicesPerFace) * StandardVerticesPerFace);
-            if (requiredSize > VerticesCount * 1.05f || requiredSize * StandardIndicesPerFace / StandardVerticesPerFace > IndicesCount * 1.2f) return Clone();    // more than 5% / 20% mismatch between VerticesCount and IndicesCount, let's not use this system - must be strange shapes in the chunk. In vanilla, there is zero mismatch, every face is a quad with 4 vertices, 6 indices
+            if (requiredSize > VerticesCount * 1.05f || requiredSize * StandardIndicesPerFace / StandardVerticesPerFace > IndicesCount * 1.2f) return compactCustomData ? CloneWithCompactCustomData() : Clone();    // more than 5% / 20% mismatch between VerticesCount and IndicesCount, let's not use this system - must be strange shapes in the chunk. In vanilla, there is zero mismatch, every face is a quad with 4 vertices, 6 indices
 
             MeshData newMesh = Recycler.GetOrCreateMesh(requiredSize);
             this.CopyBasicData(newMesh);
-            this.CloneExtraData(newMesh);
+            this.CloneExtraData(newMesh, compactCustomData);
 
             return newMesh;
         }

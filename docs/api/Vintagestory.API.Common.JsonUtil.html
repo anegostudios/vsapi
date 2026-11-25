@@ -257,6 +257,93 @@ Class JsonUtil
 
 
 
+  <a id="Vintagestory_API_Common_JsonUtil_CreateSerializerOptions_" data-uid="Vintagestory.API.Common.JsonUtil.CreateSerializerOptions*"></a>
+
+  <h3 id="Vintagestory_API_Common_JsonUtil_CreateSerializerOptions_System_String_" data-uid="Vintagestory.API.Common.JsonUtil.CreateSerializerOptions(System.String)">
+  CreateSerializerOptions(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates System.Text.Json options for asset models, including Newtonsoft opt-in
+field mappings, OnDeserialized callbacks and domain-relative asset locations.
+Reuse the returned options for assets in the same domain.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static JsonSerializerOptions CreateSerializerOptions(string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions">JsonSerializerOptions</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_JsonUtil_DeserializeFastFromFile_" data-uid="Vintagestory.API.Common.JsonUtil.DeserializeFastFromFile*"></a>
+
+  <h3 id="Vintagestory_API_Common_JsonUtil_DeserializeFastFromFile__1_System_String_System_String_" data-uid="Vintagestory.API.Common.JsonUtil.DeserializeFastFromFile``1(System.String,System.String)">
+  DeserializeFastFromFile&lt;T&gt;(string, string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Deserializes a file using System.Text.Json.
+Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotations to include and exclude them.
+The defaults for what to include and exclude are different from Newtonsoft.Json.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static T? DeserializeFastFromFile&lt;T&gt;(string path, string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>path</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Filepath</p>
+</dd>
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Default domain for deserialized Assetlocations</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">T</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
   <a id="Vintagestory_API_Common_JsonUtil_DeserializeFastFromFile_" data-uid="Vintagestory.API.Common.JsonUtil.DeserializeFastFromFile*"></a>
 
   <h3 id="Vintagestory_API_Common_JsonUtil_DeserializeFastFromFile__1_System_String_System_Text_Json_JsonSerializerOptions_" data-uid="Vintagestory.API.Common.JsonUtil.DeserializeFastFromFile``1(System.String,System.Text.Json.JsonSerializerOptions)">
@@ -281,6 +368,53 @@ The defaults for what to include and exclude are different from Newtonsoft.Json.
 </dd>
     <dt><code>settings</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions">JsonSerializerOptions</a></dt>
     <dd><p>If this is not specified, we set IncludeFields=true, WriteIndented=true and use Encoder=JavaScriptEncoder.Create(UnicodeRanges.All)</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">T</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_JsonUtil_DeserializeFast_" data-uid="Vintagestory.API.Common.JsonUtil.DeserializeFast*"></a>
+
+  <h3 id="Vintagestory_API_Common_JsonUtil_DeserializeFast__1_System_String_System_String_" data-uid="Vintagestory.API.Common.JsonUtil.DeserializeFast``1(System.String,System.String)">
+  DeserializeFast&lt;T&gt;(string, string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Deserializes a string using System.Text.Json.
+Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotation to include and exclude them.
+The defaults for what to include and exclude are different from Newtonsoft.Json.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static T? DeserializeFast&lt;T&gt;(string json, string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>json</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Default domain for deserialized Assetlocations</p>
 </dd>
   </dl>
 
@@ -437,6 +571,42 @@ The defaults for what to include and exclude are different from Newtonsoft.Json.
 
 
 
+  <a id="Vintagestory_API_Common_JsonUtil_GetSerializerOptions_" data-uid="Vintagestory.API.Common.JsonUtil.GetSerializerOptions*"></a>
+
+  <h3 id="Vintagestory_API_Common_JsonUtil_GetSerializerOptions_System_String_" data-uid="Vintagestory.API.Common.JsonUtil.GetSerializerOptions(System.String)">
+  GetSerializerOptions(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static JsonSerializerOptions GetSerializerOptions(string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions">JsonSerializerOptions</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Vintagestory_API_Common_JsonUtil_PopulateObject_" data-uid="Vintagestory.API.Common.JsonUtil.PopulateObject*"></a>
 
   <h3 id="Vintagestory_API_Common_JsonUtil_PopulateObject_System_Object_Newtonsoft_Json_Linq_JToken_Newtonsoft_Json_JsonSerializer_" data-uid="Vintagestory.API.Common.JsonUtil.PopulateObject(System.Object,Newtonsoft.Json.Linq.JToken,Newtonsoft.Json.JsonSerializer)">
@@ -549,6 +719,51 @@ The defaults for what to include and exclude are different from Newtonsoft.Json.
 
   <a id="Vintagestory_API_Common_JsonUtil_SerializeFastToFile_" data-uid="Vintagestory.API.Common.JsonUtil.SerializeFastToFile*"></a>
 
+  <h3 id="Vintagestory_API_Common_JsonUtil_SerializeFastToFile__1_System_String___0_System_String_" data-uid="Vintagestory.API.Common.JsonUtil.SerializeFastToFile``1(System.String,``0,System.String)">
+  SerializeFastToFile&lt;T&gt;(string, T, string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Serializes an object to a file using System.Text.Json.
+Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotations to include and exclude them.
+The defaults for what to include and exclude are different from Newtonsoft.Json.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static void SerializeFastToFile&lt;T&gt;(string path, T data, string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>path</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Filepath</p>
+</dd>
+    <dt><code>data</code> <span class="xref">T</span></dt>
+    <dd></dd>
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Default domain for deserialized Assetlocations</p>
+</dd>
+  </dl>
+
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_JsonUtil_SerializeFastToFile_" data-uid="Vintagestory.API.Common.JsonUtil.SerializeFastToFile*"></a>
+
   <h3 id="Vintagestory_API_Common_JsonUtil_SerializeFastToFile__1_System_String___0_System_Text_Json_JsonSerializerOptions_" data-uid="Vintagestory.API.Common.JsonUtil.SerializeFastToFile``1(System.String,``0,System.Text.Json.JsonSerializerOptions)">
   SerializeFastToFile&lt;T&gt;(string, T, JsonSerializerOptions?)
   
@@ -576,6 +791,53 @@ The defaults for what to include and exclude are different from Newtonsoft.Json.
 </dd>
   </dl>
 
+
+  <h4 class="section">Type Parameters</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_JsonUtil_SerializeFast_" data-uid="Vintagestory.API.Common.JsonUtil.SerializeFast*"></a>
+
+  <h3 id="Vintagestory_API_Common_JsonUtil_SerializeFast__1___0_System_String_" data-uid="Vintagestory.API.Common.JsonUtil.SerializeFast``1(``0,System.String)">
+  SerializeFast&lt;T&gt;(T, string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Serializes an object to a string using System.Text.Json.
+Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotation to include and exclude them.
+The defaults for what to include and exclude are different from Newtonsoft.Json.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string SerializeFast&lt;T&gt;(T data, string domain)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>data</code> <span class="xref">T</span></dt>
+    <dd></dd>
+    <dt><code>domain</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>Default domain for deserialized Assetlocations</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
 
   <h4 class="section">Type Parameters</h4>
   <dl class="parameters">

@@ -15,7 +15,7 @@ namespace Vintagestory.API.Common
     /// </summary>
     [DocumentAsJson]
     [JsonObject(MemberSerialization.OptIn)]
-    public class AdvancedParticleProperties : IParticlePropertiesProvider
+    public class AdvancedParticleProperties : IParticlePropertiesProvider, ICloneable
     {
         public bool IgnoreUserConfig { get; set; }
         public bool Async => false;
@@ -577,6 +577,8 @@ namespace Vintagestory.API.Common
             basePos.Y = particlePos.Y;
             basePos.Z = particlePos.Z;
         }
+
+        object ICloneable.Clone() => Clone();
 
         bool IParticlePropertiesProvider.TerrainCollision => TerrainCollision;
 

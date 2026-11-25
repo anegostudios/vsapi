@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Cairo;
 using Vintagestory.API.Config;
@@ -73,7 +73,7 @@ namespace Vintagestory.API.Client
 
         ConfigItemClickDelegate OnItemClick;
 
-        int textureId;
+        LoadedTexture configListTexture;
         LoadedTexture hoverTexture;
 
         public ElementBounds innerBounds;
@@ -93,6 +93,7 @@ namespace Vintagestory.API.Client
         public GuiElementConfigList(ICoreClientAPI capi, List<ConfigItem> items, ConfigItemClickDelegate OnItemClick, CairoFont font, ElementBounds bounds) : base(capi, "", font, bounds)
         {
             hoverTexture = new LoadedTexture(capi);
+            configListTexture = new LoadedTexture(capi);
 
             this.items = items;
             this.OnItemClick = OnItemClick;
@@ -185,12 +186,7 @@ namespace Vintagestory.API.Client
                 first = false;
             }
 
-            //surface.WriteToPng("configlist.png");
-
-            generateTexture(surface, ref textureId);
-
-
-
+            generateTexture(surface, ref configListTexture);
             surface.Dispose();
             ctx.Dispose();
         }
@@ -198,7 +194,7 @@ namespace Vintagestory.API.Client
 
         public override void RenderInteractiveElements(float deltaTime)
         {
-            api.Render.Render2DTexturePremultipliedAlpha(textureId, innerBounds);
+            api.Render.Render2DTexturePremultipliedAlpha(configListTexture.TextureId, innerBounds);
 
             int mouseX = api.Input.MouseX;
             int mouseY = api.Input.MouseY;
@@ -256,6 +252,7 @@ namespace Vintagestory.API.Client
             base.Dispose();
 
             hoverTexture.Dispose();
+            configListTexture.Dispose();
         }
 
     }

@@ -330,39 +330,6 @@ Class Lang
 
 
 
-  <a id="Vintagestory_API_Config_Lang_GetAllEntries_" data-uid="Vintagestory.API.Config.Lang.GetAllEntries*"></a>
-
-  <h3 id="Vintagestory_API_Config_Lang_GetAllEntries" data-uid="Vintagestory.API.Config.Lang.GetAllEntries">
-  GetAllEntries()
-  
-  </h3>
-
-  <div class="markdown level1 summary"><p>Retrieves a list of all translation entries within the cache.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static IDictionary&lt;string, string&gt; GetAllEntries()</code></pre>
-  </div>
-
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2">IDictionary</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>&gt;</dt>
-    <dd><p>A dictionary of localisation entries.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
   <a id="Vintagestory_API_Config_Lang_GetIfExists_" data-uid="Vintagestory.API.Config.Lang.GetIfExists*"></a>
 
   <h3 id="Vintagestory_API_Config_Lang_GetIfExists_System_String_System_Object___" data-uid="Vintagestory.API.Config.Lang.GetIfExists(System.String,System.Object[])">
@@ -633,47 +600,6 @@ Class Lang
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd><p>Returns the key as a default value, if no results are found; otherwise returns the unformatted, translated value.</p>
 </dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Vintagestory_API_Config_Lang_GetWithFallback_" data-uid="Vintagestory.API.Config.Lang.GetWithFallback*"></a>
-
-  <h3 id="Vintagestory_API_Config_Lang_GetWithFallback_System_String_System_String_System_Object___" data-uid="Vintagestory.API.Config.Lang.GetWithFallback(System.String,System.String,System.Object[])">
-  GetWithFallback(string, string, params object[])
-  
-  </h3>
-
-  <div class="markdown level1 summary"><p>Gets a translation entry for given key using the current locale. Also tries the fallback key - useful if we change a key but not all languages updated yet</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static string GetWithFallback(string key, string fallbackKey, params object[] args)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>key</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-    <dt><code>fallbackKey</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-    <dt><code>args</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a>[]</dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
   </dl>
 
 

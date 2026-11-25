@@ -176,6 +176,13 @@ namespace Vintagestory.API.Common
         public const int NormalBitMask = 0xFFF << NormalBitPos;
 
         /// <summary>
+        /// We encode "no shading" into a technically useless normal value - a negative zero X component. This value is not used anywhere else
+        /// </summary>
+        public const int UnshadedNormal = 0x0E1 << NormalBitPos;
+
+        public static bool IsUnshadedNormal(int flags) => (flags & NormalBitMask) == UnshadedNormal;
+
+        /// <summary>
         /// Bit 25..28
         /// </summary>
         public const int WindModeBitsMask = 0xF << WindModeBitsPos;

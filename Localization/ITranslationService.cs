@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 
@@ -11,6 +12,13 @@ using Vintagestory.API.Common;
 
 namespace Vintagestory.API.Config
 {
+    public class TranslationEntriesBucket
+    {
+        public Dictionary<string, string> entryCache = new Dictionary<string, string>();
+        public Dictionary<string, KeyValuePair<Regex, string>> regexCache = new Dictionary<string, KeyValuePair<Regex, string>>();
+        public Dictionary<string, string> wildcardCache = new Dictionary<string, string>();
+    }
+
     /// <summary>
     ///     Represents a service, which provides access to translated strings, based on key/value pairs read from JSON files.
     /// </summary>
@@ -64,7 +72,7 @@ namespace Vintagestory.API.Config
         ///     Retrieves a list of all translation entries within the cache.
         /// </summary>
         /// <returns>A dictionary of localisation entries.</returns>
-        IDictionary<string, string> GetAllEntries();
+        IDictionary<string, TranslationEntriesBucket> GetAllBuckets();
 
         /// <summary>
         ///     Gets the raw, unformatted translated value for the key provided.
@@ -121,5 +129,8 @@ namespace Vintagestory.API.Config
         /// Sets the loaded flag to false, so that the next lookup causes it to reload all translation entries
         /// </summary>
         void Invalidate();
+
+        TranslationEntriesBucket GetBucket(string bucketName);
+        string Format(string value, params object[] args);
     }
 }

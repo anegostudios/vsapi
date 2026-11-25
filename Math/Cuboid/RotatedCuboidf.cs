@@ -68,19 +68,21 @@ namespace Vintagestory.API.MathTools
 
         public RotatedCuboidf SetRotationQuaternion(float[] quaternion)
         {
-            rotationQuat = Quaternionf.CloneIt(quaternion);
+            Quaternionf.Copy(rotationQuat, quaternion);
             UpdateRotationFlag();
             return this;
         }
 
         public RotatedCuboidf SetRotationCenter(Vec3f center)
         {
-            rotationCenter = center.Clone();
+            rotationCenter.Set(center);
             InvalidateCache();
             return this;
         }
 
         public float[] GetRotationQuaternion() => Quaternionf.CloneIt(rotationQuat);
+
+        public ReadOnlySpan<float> RotationQuaternion => rotationQuat;
 
         private void UpdateRotationFlag()
         {

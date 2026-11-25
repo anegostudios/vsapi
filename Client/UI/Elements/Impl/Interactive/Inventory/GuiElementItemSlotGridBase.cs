@@ -42,9 +42,6 @@ namespace Vintagestory.API.Client
         public LoadedTexture slotTexture, highlightSlotTexture;
         public LoadedTexture crossedOutTexture;
         public LoadedTexture[] slotQuantityTextures;
-
-        public GuiElementTextBase textComposer;
-
         public int highlightSlotId = -1;
         public int hoverSlotId = -1;
 
@@ -119,7 +116,7 @@ namespace Vintagestory.API.Client
             SlotBounds = new ElementBounds[availableSlots.Count];
             scissorBounds = new ElementBounds[availableSlots.Count];
 
-            if (slotQuantityTextures != null) Dispose();
+            if (slotQuantityTextures != null) DisposeTextures();
 
             slotQuantityTextures = new LoadedTexture[availableSlots.Count];
             for (int k = 0; k < slotQuantityTextures.Length; k++) slotQuantityTextures[k] = new LoadedTexture(this.api);
@@ -145,8 +142,6 @@ namespace Vintagestory.API.Client
             font.Color = new double[] { 1, 1, 1, 1 };
             font.StrokeColor = new double[] { 0, 0, 0, 1 };
             font.StrokeWidth = RuntimeEnv.GUIScale;
-
-            textComposer = new GuiElementStaticText(api, "", EnumTextOrientation.Right, textBounds, font);
 
 
             // 1. draw generic slot
@@ -276,7 +271,7 @@ namespace Vintagestory.API.Client
             extraDrawing?.Invoke(slotCtx);
 
             int texId = 0;
-            GenerateTexture(api, slotSurface, ref texId, true);
+            UnsafeGenerateTexture(api, slotSurface, ref texId, true);
 
             slotCtx.Dispose();
             slotSurface.Dispose();
@@ -536,6 +531,13 @@ namespace Vintagestory.API.Client
             }
             hoverSlotId = -1;
             tabbedSlotId = -1;
+            highlightSlotId = -1;
+            isRightMouseDownStartedInsideElem = false;
+            isLeftMouseDownStartedInsideElem = false;
+            wasMouseDownOnSlotIndex.Clear();
+            distributeStacksPrevStackSizeBySlotId.Clear();
+            distributeStacksAddedStackSizeBySlotId.Clear();
+            referenceDistributStack = null;
 
             (inventory as InventoryBase).InvNetworkUtil.PauseInventoryUpdates = false;
             api.World.Player.InventoryManager.MouseItemSlot.Inventory.InvNetworkUtil.PauseInventoryUpdates = false;
@@ -1103,12 +1105,22 @@ namespace Vintagestory.API.Client
 
         public override void Dispose()
         {
-            base.Dispose();
+            inventory.SlotNotified -= OnSlotNotified;
+            DisposeTextures();
+        }
 
+        private void DisposeTextures()
+        {
             for (int i = 0; slotQuantityTextures != null && i < slotQuantityTextures.Length; i++) slotQuantityTextures[i]?.Dispose();
             slotTexture.Dispose();
             highlightSlotTexture.Dispose();
             crossedOutTexture?.Dispose();
+            
+            foreach (int textureId in slotTextureIdsByBgIconAndColor.Values)
+            {
+                api.Gui.DeleteTexture(textureId);
+            }
+            slotTextureIdsByBgIconAndColor.Clear();
         }
 
 

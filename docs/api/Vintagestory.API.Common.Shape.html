@@ -103,7 +103,7 @@ Class Shape
 
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[JsonObject(MemberSerialization.OptIn)]
-public class Shape</code></pre>
+public class Shape : IJsonOnDeserialized</code></pre>
   </div>
 
 
@@ -117,6 +117,12 @@ public class Shape</code></pre>
     </dd>
   </dl>
 
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.serialization.ijsonondeserialized">IJsonOnDeserialized</a></div>
+    </dd>
+  </dl>
 
 
   <dl class="typelist inheritedMembers">
@@ -551,7 +557,8 @@ public Dictionary&lt;string, AssetLocation&gt; Textures</code></pre>
   
   </h3>
 
-  <div class="markdown level1 summary"><p>Creates a deep copy of the shape. If the shape has animations, then it also resolves references and joints to ensure the cloned shape is fully initialized</p>
+  <div class="markdown level1 summary"><p>Creates a copy of the shape deep enough for most operations. It does not clone element Faces or keyframe elements.
+If the shape has animations, then it also resolves references and joints to ensure the cloned shape is fully initialized</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -746,6 +753,38 @@ public Dictionary&lt;string, AssetLocation&gt; Textures</code></pre>
     <dd></dd>
   </dl>
 
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_Shape_DeepClone_" data-uid="Vintagestory.API.Common.Shape.DeepClone*"></a>
+
+  <h3 id="Vintagestory_API_Common_Shape_DeepClone" data-uid="Vintagestory.API.Common.Shape.DeepClone">
+  DeepClone()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates an almost full depth clone of the shape file. JointsById and AnimationsByCrc32 are not cloned but left empty.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Shape DeepClone()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Vintagestory.API.Common.Shape.html">Shape</a></dt>
+    <dd></dd>
+  </dl>
 
 
 
@@ -991,6 +1030,33 @@ public Dictionary&lt;string, AssetLocation&gt; Textures</code></pre>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
     <dd></dd>
   </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_Shape_OnDeserialized_" data-uid="Vintagestory.API.Common.Shape.OnDeserialized*"></a>
+
+  <h3 id="Vintagestory_API_Common_Shape_OnDeserialized" data-uid="Vintagestory.API.Common.Shape.OnDeserialized">
+  OnDeserialized()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The method that is called after deserialization.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void OnDeserialized()</code></pre>
+  </div>
+
+
 
 
 
@@ -1468,6 +1534,44 @@ public void TrimTextureNamesAndResolveFaces(StreamingContext context)</code></pr
 
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public static Shape TryGet(ICoreAPI api, AssetLocation shapePath)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>api</code> <a class="xref" href="Vintagestory.API.Common.ICoreAPI.html">ICoreAPI</a></dt>
+    <dd></dd>
+    <dt><code>shapePath</code> <a class="xref" href="Vintagestory.API.Common.AssetLocation.html">AssetLocation</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Vintagestory.API.Common.Shape.html">Shape</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_Shape_TryGetFast_" data-uid="Vintagestory.API.Common.Shape.TryGetFast*"></a>
+
+  <h3 id="Vintagestory_API_Common_Shape_TryGetFast_Vintagestory_API_Common_ICoreAPI_Vintagestory_API_Common_AssetLocation_" data-uid="Vintagestory.API.Common.Shape.TryGetFast(Vintagestory.API.Common.ICoreAPI,Vintagestory.API.Common.AssetLocation)">
+  TryGetFast(ICoreAPI, AssetLocation)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static Shape TryGetFast(ICoreAPI api, AssetLocation shapePath)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>

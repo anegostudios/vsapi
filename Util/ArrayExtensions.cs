@@ -13,6 +13,16 @@ namespace Vintagestory.API.Util
 
     public static class ArrayUtil
     {
+        public static T[] DeepClone<T>(this T[] array) where T : ICloneable
+        {
+            if (array == null) return null;
+            T[] clone = GC.AllocateUninitializedArray<T>(array.Length);
+            for (int i = 0; i < array.Length; i++)
+            {
+                clone[i] = (T)array[i].Clone();
+            }
+            return clone;
+        }
 
         public static T[] CreateFilled<T>(int quantity, fillCallback<T> fillCallback)
         {

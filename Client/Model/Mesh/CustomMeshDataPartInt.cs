@@ -1,4 +1,4 @@
-﻿
+
 #nullable disable
 using System;
 
@@ -32,6 +32,14 @@ namespace Vintagestory.API.Client
             cloned.SetFrom(this);
             return cloned;
         }
+
+        public CustomMeshDataPartInt CloneCompact()
+        {
+            CustomMeshDataPartInt cloned = new CustomMeshDataPartInt();
+            cloned.SetFromCompact(this);
+            return cloned;
+        }
+
 
         public CustomMeshDataPartInt EmptyClone()
         {

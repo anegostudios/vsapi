@@ -104,7 +104,7 @@ Class AdvancedParticleProperties
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[DocumentAsJson]
 [JsonObject(MemberSerialization.OptIn)]
-public class AdvancedParticleProperties : IParticlePropertiesProvider</code></pre>
+public class AdvancedParticleProperties : IParticlePropertiesProvider, ICloneable</code></pre>
   </div>
 
 
@@ -122,6 +122,7 @@ public class AdvancedParticleProperties : IParticlePropertiesProvider</code></pr
     <dt>Implements</dt>
     <dd>
       <div><a class="xref" href="Vintagestory.API.Common.IParticlePropertiesProvider.html">IParticlePropertiesProvider</a></div>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.icloneable">ICloneable</a></div>
     </dd>
   </dl>
 

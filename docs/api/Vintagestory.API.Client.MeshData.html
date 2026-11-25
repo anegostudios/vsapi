@@ -3384,6 +3384,77 @@ A negative render pass value defaults to EnumChunkRenderPass.Opaque</p>
 
 
 
+  <a id="Vintagestory_API_Client_MeshData_CloneUsingRecycler_" data-uid="Vintagestory.API.Client.MeshData.CloneUsingRecycler*"></a>
+
+  <h3 id="Vintagestory_API_Client_MeshData_CloneUsingRecycler_System_Boolean_" data-uid="Vintagestory.API.Client.MeshData.CloneUsingRecycler(System.Boolean)">
+  CloneUsingRecycler(bool)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Clone using the MeshDataRecycler, optionally copying only the used custom data values.
+Compaction also applies when the mesh is too small or unsuitable for recycling.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public MeshData CloneUsingRecycler(bool compactCustomData)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>compactCustomData</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>If true, size custom data buffers to their Count instead of copying unused capacity.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Vintagestory.API.Client.MeshData.html">MeshData</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Client_MeshData_CloneWithCompactCustomData_" data-uid="Vintagestory.API.Client.MeshData.CloneWithCompactCustomData*"></a>
+
+  <h3 id="Vintagestory_API_Client_MeshData_CloneWithCompactCustomData" data-uid="Vintagestory.API.Client.MeshData.CloneWithCompactCustomData">
+  CloneWithCompactCustomData()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Only use this if you know what you are doing.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public MeshData CloneWithCompactCustomData()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Vintagestory.API.Client.MeshData.html">MeshData</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Vintagestory_API_Client_MeshData_CompactBuffers_" data-uid="Vintagestory.API.Client.MeshData.CompactBuffers*"></a>
 
   <h3 id="Vintagestory_API_Client_MeshData_CompactBuffers" data-uid="Vintagestory.API.Client.MeshData.CompactBuffers">

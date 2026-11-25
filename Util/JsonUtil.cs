@@ -1,11 +1,16 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
-using System.Text.Unicode;
 using Vintagestory.API.Config;
+using TextJson = System.Text.Json;
+using TextJsonMetadata = System.Text.Json.Serialization.Metadata;
+using TextJsonSerialization = System.Text.Json.Serialization;
 
 namespace Vintagestory.API.Common
 {
@@ -27,6 +32,95 @@ namespace Vintagestory.API.Common
             IncludeFields = true,
             WriteIndented = true
         };
+
+        [ThreadStatic]
+        private static Dictionary<string, System.Text.Json.JsonSerializerOptions>? options;
+        public static TextJson.JsonSerializerOptions GetSerializerOptions(string domain)
+        {
+            options ??= new Dictionary<string, System.Text.Json.JsonSerializerOptions>();
+
+            if (!options.TryGetValue(domain, out var opts))
+            {
+                options[domain] = opts = CreateSerializerOptions(domain);
+            }
+
+            return opts;
+        }
+
+        /// <summary>
+        /// Creates System.Text.Json options for asset models, including Newtonsoft opt-in
+        /// field mappings, OnDeserialized callbacks and domain-relative asset locations.
+        /// Reuse the returned options for assets in the same domain.
+        /// </summary>
+        public static TextJson.JsonSerializerOptions CreateSerializerOptions(string domain)
+        {
+            ArgumentNullException.ThrowIfNull(domain);
+
+            var resolver = new TextJsonMetadata.DefaultJsonTypeInfoResolver();
+            resolver.Modifiers.Add(info =>
+            {
+                if (info.Kind != TextJsonMetadata.JsonTypeInfoKind.Object) return;
+
+                bool optIn = info.Type.GetCustomAttribute<JsonObjectAttribute>() ?.MemberSerialization == MemberSerialization.OptIn;
+
+                for (int i = info.Properties.Count - 1; i >= 0; i--)
+                {
+                    var property = info.Properties[i];
+                    var annotation = property.AttributeProvider?.GetCustomAttributes(typeof(JsonPropertyAttribute), true).OfType<JsonPropertyAttribute>().FirstOrDefault();
+
+                    if (optIn && annotation == null)
+                    {
+                        info.Properties.RemoveAt(i);
+                        continue;
+                    }
+
+                    if (annotation?.PropertyName != null)
+                    {
+                        property.Name = annotation.PropertyName;
+                    }
+                }
+            });
+
+            var options = new TextJson.JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                IncludeFields = true,
+                PropertyNameCaseInsensitive = true,
+                ReadCommentHandling = TextJson.JsonCommentHandling.Skip,
+                AllowTrailingCommas = true,
+                NumberHandling = TextJsonSerialization.JsonNumberHandling.AllowReadingFromString | TextJsonSerialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+                TypeInfoResolver = resolver
+            };
+
+            options.Converters.Add(new AssetLocationConverter(domain));
+            options.Converters.Add(new TextJsonSerialization.JsonStringEnumConverter());
+            return options;
+        }
+
+
+        public sealed class AssetLocationConverter : TextJsonSerialization.JsonConverter<AssetLocation>
+        {
+            string domain;
+            public AssetLocationConverter(string domain)
+            {
+                this.domain = domain;
+            }
+
+            public override AssetLocation? Read(ref TextJson.Utf8JsonReader reader, Type typeToConvert, TextJson.JsonSerializerOptions options)
+            {
+                if (reader.TokenType != TextJson.JsonTokenType.String)
+                {
+                    throw new TextJson.JsonException("Expected an asset location string.");
+                }
+
+                return AssetLocation.Create(reader.GetString(), domain);
+            }
+
+            public override void Write(TextJson.Utf8JsonWriter writer, AssetLocation value, TextJson.JsonSerializerOptions options)
+            {
+                writer.WriteStringValue(value.ToString());
+            }
+        }
 
         public static void Populate<T>(this JToken value, T target) where T : class
         {
@@ -171,13 +265,40 @@ namespace Vintagestory.API.Common
         /// </summary>
         /// <param name="path">Filepath</param>
         /// <param name="data"></param>
+        /// <param name="domain">Default domain for deserialized Assetlocations</param>
+        /// <typeparam name="T"></typeparam>
+        public static void SerializeFastToFile<T>(string path, T data, string domain)
+        {
+            using var fileStream = File.Open(path, FileMode.Create);
+            System.Text.Json.JsonSerializer.Serialize(fileStream, data, GetSerializerOptions(domain));
+        }
+
+        /// <summary>
+        /// Serializes an object to a file using System.Text.Json.
+        /// Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotations to include and exclude them.
+        /// The defaults for what to include and exclude are different from Newtonsoft.Json.
+        /// </summary>
+        /// <param name="path">Filepath</param>
+        /// <param name="data"></param>
         /// <param name="settings">If this is not specified, we set IncludeFields=true, WriteIndented=true and use Encoder=JavaScriptEncoder.Create(UnicodeRanges.All) </param>
         /// <typeparam name="T"></typeparam>
         public static void SerializeFastToFile<T>(string path, T data, System.Text.Json.JsonSerializerOptions? settings = null)
         {
-            settings ??= DefaultTextJsonSerializerOptions;
             using var fileStream = File.Open(path, FileMode.Create);
-            System.Text.Json.JsonSerializer.Serialize(fileStream, data, settings);
+            System.Text.Json.JsonSerializer.Serialize(fileStream, data, settings ?? DefaultTextJsonSerializerOptions);
+        }
+
+        /// <summary>
+        /// Serializes an object to a string using System.Text.Json.
+        /// Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotation to include and exclude them.
+        /// The defaults for what to include and exclude are different from Newtonsoft.Json.
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="domain">Default domain for deserialized Assetlocations</param>
+        /// <typeparam name="T"></typeparam>
+        public static string SerializeFast<T>(T data, string domain)
+        {
+            return System.Text.Json.JsonSerializer.Serialize(data, GetSerializerOptions(domain));
         }
 
         /// <summary>
@@ -190,8 +311,21 @@ namespace Vintagestory.API.Common
         /// <typeparam name="T"></typeparam>
         public static string SerializeFast<T>(T data, System.Text.Json.JsonSerializerOptions? settings = null)
         {
-            settings ??= DefaultTextJsonSerializerOptions;
-            return System.Text.Json.JsonSerializer.Serialize(data, settings);
+            return System.Text.Json.JsonSerializer.Serialize(data, settings ?? DefaultTextJsonSerializerOptions);
+        }
+
+        /// <summary>
+        /// Deserializes a string using System.Text.Json.
+        /// Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotation to include and exclude them.
+        /// The defaults for what to include and exclude are different from Newtonsoft.Json.
+        /// </summary>
+        /// <param name="json"></param>
+        /// <param name="domain">Default domain for deserialized Assetlocations</param>
+        /// <typeparam name="T"></typeparam>
+        public static T? DeserializeFast<T>(string json, string domain)
+        {
+            
+            return System.Text.Json.JsonSerializer.Deserialize<T>(json, GetSerializerOptions(domain));
         }
 
         /// <summary>
@@ -204,8 +338,21 @@ namespace Vintagestory.API.Common
         /// <typeparam name="T"></typeparam>
         public static T? DeserializeFast<T>(string json, System.Text.Json.JsonSerializerOptions? settings = null)
         {
-            settings ??= DefaultTextJsonSerializerOptions;
-            return System.Text.Json.JsonSerializer.Deserialize<T>(json, settings);
+            return System.Text.Json.JsonSerializer.Deserialize<T>(json, settings ?? DefaultTextJsonSerializerOptions);
+        }
+
+        /// <summary>
+        /// Deserializes a file using System.Text.Json.
+        /// Which means you need to make sure your objects do have the proper fields marked with System.Text.Json annotations to include and exclude them.
+        /// The defaults for what to include and exclude are different from Newtonsoft.Json.
+        /// </summary>
+        /// <param name="path">Filepath</param>
+        /// <param name="domain">Default domain for deserialized Assetlocations</param>
+        /// <typeparam name="T"></typeparam>
+        public static T? DeserializeFastFromFile<T>(string path, string domain)
+        {
+            using var fileStream = File.Open(path, FileMode.Open);
+            return System.Text.Json.JsonSerializer.Deserialize<T>(fileStream, GetSerializerOptions(domain));
         }
 
         /// <summary>
@@ -218,9 +365,8 @@ namespace Vintagestory.API.Common
         /// <typeparam name="T"></typeparam>
         public static T? DeserializeFastFromFile<T>(string path, System.Text.Json.JsonSerializerOptions? settings = null)
         {
-            settings ??= DefaultTextJsonSerializerOptions;
             using var fileStream = File.Open(path, FileMode.Open);
-            return System.Text.Json.JsonSerializer.Deserialize<T>(fileStream, settings);
+            return System.Text.Json.JsonSerializer.Deserialize<T>(fileStream, settings ?? DefaultTextJsonSerializerOptions);
         }
     }
 

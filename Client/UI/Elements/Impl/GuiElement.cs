@@ -155,24 +155,24 @@ namespace Vintagestory.API.Client
 
 
         /// <summary>
-        /// Generates a texture with an ID.
+        /// Generates a texture with an ID. WARNING: You need to make sure you dispose the texture yourself.
         /// </summary>
         /// <param name="surface">The image surface supplied.</param>
         /// <param name="textureId">The previous texture id.</param>
         /// <param name="linearMag">Whether or not the texture will have linear magnification.</param>
-        protected void generateTexture(ImageSurface surface, ref int textureId, bool linearMag = true)
+        protected void unsafeGenerateTexture(ImageSurface surface, ref int textureId, bool linearMag = true)
         {
-            GenerateTexture(api, surface, ref textureId, linearMag);
+            UnsafeGenerateTexture(api, surface, ref textureId, linearMag);
         }
 
         /// <summary>
-        /// Generates a texture with an ID. (A static version of generateTexture())
+        /// Generates a texture with an ID. (A static version of generateTexture()). WARNING: You need to make sure you dispose the texture yourself.
         /// </summary>
         /// <param name="api"></param>
         /// <param name="surface">The image surface supplied.</param>
         /// <param name="textureId">The previous texture id.</param>
         /// <param name="linearMag">Whether or not the texture will have linear magnification.</param>
-        public static void GenerateTexture(ICoreClientAPI api, ImageSurface surface, ref int textureId, bool linearMag = true)
+        public static void UnsafeGenerateTexture(ICoreClientAPI api, ImageSurface surface, ref int textureId, bool linearMag = true)
         {
             int prevTexId = textureId;
 

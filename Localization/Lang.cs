@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -177,9 +177,15 @@ namespace Vintagestory.API.Config
 
         public static string GetMatchingL(string langcode, string key, params object[] args)
         {
-            return AvailableLanguages.TryGetValue(langcode, out var language) && language.HasTranslation(key)
-                ? language.GetMatching(key, args)
-                : AvailableLanguages[DefaultLocale].GetMatching(key, args);
+            if (AvailableLanguages.TryGetValue(langcode, out var language))
+            {
+                var entry = language.GetMatchingIfExists(key, args);
+                if (!string.IsNullOrEmpty(entry)) return entry;
+
+                if (langcode == DefaultLocale) return language.Format(key, args);
+            }
+
+            return AvailableLanguages[DefaultLocale].GetMatching(key, args);
         }
 
         /// <summary>
@@ -193,20 +199,6 @@ namespace Vintagestory.API.Config
             return HasTranslation(key, false)
                 ? AvailableLanguages[CurrentLocale].Get(key, args)
                 : AvailableLanguages[DefaultLocale].Get(key, args);
-        }
-
-        /// <summary>
-        /// Gets a translation entry for given key using the current locale. Also tries the fallback key - useful if we change a key but not all languages updated yet
-        /// </summary>
-        /// <param name="key"></param>
-        /// <param name="fallbackKey"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
-        public static string GetWithFallback(string key, string fallbackKey, params object[] args)
-        {
-            return HasTranslation(key, false) ? AvailableLanguages[CurrentLocale].Get(key, args) :
-                HasTranslation(fallbackKey, false) ? AvailableLanguages[CurrentLocale].Get(fallbackKey, args) :
-                AvailableLanguages[DefaultLocale].Get(key, args);
         }
 
         /// <summary>
@@ -229,9 +221,7 @@ namespace Vintagestory.API.Config
         /// <returns>Returns the key as a default value, if no results are found; otherwise returns the pre-formatted, translated value.</returns>
         public static string GetMatching(string key, params object[] args)
         {
-            return HasTranslation(key)
-                ? AvailableLanguages[CurrentLocale].GetMatching(key, args)
-                : AvailableLanguages[DefaultLocale].GetMatching(key, args);
+            return GetMatchingL(CurrentLocale, key, args);
         }
 
         /// <summary>
@@ -242,25 +232,12 @@ namespace Vintagestory.API.Config
         /// <returns>Returns <c>null</c> as a default value, if no results are found; otherwise returns the pre-formatted, translated value.</returns>
         public static string GetMatchingIfExists(string key, params object[] args)
         {
-            return HasTranslation(key, true, false)
-                ? AvailableLanguages[CurrentLocale].GetMatchingIfExists(key, args)
-                : AvailableLanguages[DefaultLocale].GetMatchingIfExists(key, args);
+            var entry = AvailableLanguages[CurrentLocale].GetMatchingIfExists(key, args);
+            if (entry != null) return entry;
+            if (CurrentLocale == DefaultLocale) return null;
+            return AvailableLanguages[DefaultLocale].GetMatchingIfExists(key, args);
         }
 
-        /// <summary>
-        /// Retrieves a list of all translation entries within the cache.
-        /// </summary>
-        /// <returns>A dictionary of localisation entries.</returns>
-        public static IDictionary<string, string> GetAllEntries()
-        {
-            var defaultEntries = AvailableLanguages[DefaultLocale].GetAllEntries().ToDictionary(p => p.Key, p => p.Value);
-            var currentEntries = AvailableLanguages[CurrentLocale].GetAllEntries().ToDictionary(p => p.Key, p => p.Value);
-            foreach (var entry in defaultEntries.Where(entry => !currentEntries.ContainsKey(entry.Key)))
-            {
-                currentEntries.Add(entry.Key, entry.Value);
-            }
-            return currentEntries;
-        }
 
         /// <summary>
         /// Determines whether the specified key has a translation.

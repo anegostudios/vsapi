@@ -701,6 +701,37 @@ public class VertexFlags</code></pre>
 
 
 
+  <h3 id="Vintagestory_API_Common_VertexFlags_UnshadedNormal" data-uid="Vintagestory.API.Common.VertexFlags.UnshadedNormal">
+  UnshadedNormal
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>We encode &quot;no shading&quot; into a technically useless normal value - a negative zero X component. This value is not used anywhere else</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int UnshadedNormal = 1843200</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
   <h3 id="Vintagestory_API_Common_VertexFlags_WindBitsMask" data-uid="Vintagestory.API.Common.VertexFlags.WindBitsMask">
   WindBitsMask
   
@@ -1199,6 +1230,42 @@ public byte ZOffset { get; set; }</code></pre>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Vintagestory.API.Common.VertexFlags.html">VertexFlags</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_VertexFlags_IsUnshadedNormal_" data-uid="Vintagestory.API.Common.VertexFlags.IsUnshadedNormal*"></a>
+
+  <h3 id="Vintagestory_API_Common_VertexFlags_IsUnshadedNormal_System_Int32_" data-uid="Vintagestory.API.Common.VertexFlags.IsUnshadedNormal(System.Int32)">
+  IsUnshadedNormal(int)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsUnshadedNormal(int flags)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>flags</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
     <dd></dd>
   </dl>
 
