@@ -35,7 +35,6 @@ public sealed class AssetCollection<TAssetInterface>(ILogger? logger) : IAssetCo
         var discriminator = typeof(TAssetVariant).Name;
         if (variantTypes.ContainsKey(discriminator))
         {
-            logger?.Warning($"Attempting to register asset variant with discriminator '{discriminator}' multiple times.");
             return this;
         }
 
@@ -52,11 +51,7 @@ public sealed class AssetCollection<TAssetInterface>(ILogger? logger) : IAssetCo
     {
         var type = typeof(TElement);
         var discriminator = type.Name;
-
-        if (!elementTypes.TryAdd(discriminator, type))
-        {
-            logger?.Warning($"Attempting to register element with discriminator '{discriminator}' multiple times.");
-        }
+        elementTypes.TryAdd(discriminator, type);
 
         return this;
     }

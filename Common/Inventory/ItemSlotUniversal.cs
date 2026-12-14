@@ -15,7 +15,7 @@ namespace Vintagestory.API.Common
         {
             get
             {
-                return EnumItemStorageFlags.Agriculture | EnumItemStorageFlags.Alchemy | EnumItemStorageFlags.Backpack | EnumItemStorageFlags.General | EnumItemStorageFlags.Jewellery | EnumItemStorageFlags.Currency | EnumItemStorageFlags.Metallurgy | EnumItemStorageFlags.Outfit;
+                return EnumItemStorageFlags.Agriculture | EnumItemStorageFlags.Alchemy | EnumItemStorageFlags.Backpack | EnumItemStorageFlags.General | EnumItemStorageFlags.Jewellery | EnumItemStorageFlags.Currency | EnumItemStorageFlags.Metallurgy | EnumItemStorageFlags.Outfit | EnumItemStorageFlags.Herbalism;
             }
         }
     }

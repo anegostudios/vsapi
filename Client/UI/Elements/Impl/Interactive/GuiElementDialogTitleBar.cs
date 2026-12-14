@@ -10,7 +10,7 @@ using Vintagestory.API.MathTools;
 namespace Vintagestory.API.Client
 {
     /// <summary>
-    /// A title bar for your GUI.  
+    /// A title bar for your GUI.
     /// </summary>
     public class GuiElementDialogTitleBar : GuiElementTextBase
     {
@@ -52,7 +52,7 @@ namespace Vintagestory.API.Client
         public bool DisplayMoveModesInImmersiveMode { get; set; } = true;
 
         /// <summary>
-        /// Creates a new title bar.  
+        /// Creates a new title bar.
         /// </summary>
         /// <param name="capi">The Client API.</param>
         /// <param name="text">The text on the title bar.</param>
@@ -150,7 +150,7 @@ namespace Vintagestory.API.Client
 
             Bounds.CalcWorldBounds();
 
-            double strokeWidth = 5;
+            double strokeWidth = scaled(5);
             RoundRectangle(ctx, Bounds.bgDrawX, Bounds.bgDrawY, Bounds.OuterWidth, Bounds.OuterHeight, 0);
 
             ctx.SetSourceRGBA(GuiStyle.DialogStrongBgColor[0] * 1.2, GuiStyle.DialogStrongBgColor[1] * 1.2, GuiStyle.DialogStrongBgColor[2] * 1.2, GuiStyle.DialogStrongBgColor[3]);
@@ -208,13 +208,13 @@ namespace Vintagestory.API.Client
                 ctx.Operator = Operator.Source;
                 api.Gui.Icons.Drawmenuicon_svg(ctx, (int)menuX, (int)iconY + 1, (int)menuSize, (int)menuSize, GuiStyle.DialogDefaultTextColor);
             }
-                
+
 
             ctx.Operator = Operator.Over;
 
             ComposeHoverIcons();
 
-            
+
             if (DisplayMoveModesInImmersiveMode || !immersiveMouseModeSettingValue)
             {
                 listMenu.Bounds.fixedX = (Bounds.absX + menuIconRect.X - Bounds.absX) / RuntimeEnv.GUIScale;
@@ -242,7 +242,7 @@ namespace Vintagestory.API.Client
             surface.Dispose();
             ctx.Dispose();
 
-            
+
 
             surface = new ImageSurface(Format.Argb32, (int)menuSize, (int)menuSize);
             ctx = genContext(surface);
@@ -263,11 +263,11 @@ namespace Vintagestory.API.Client
                 var scale = RuntimeEnv.GUIScale;
                 double maxx = api.Render.FrameWidth - 60 * scale;
                 double maxy = api.Render.FrameHeight - 60 * scale;
-                
+
                 // In case the dialog somehow got out of bounds, make sure that its still movable by keeping it inside the window bounds
                 double x = GameMath.Clamp((int)Bounds.ParentBounds.fixedX + Bounds.ParentBounds.fixedOffsetX, 0, maxx / scale) - Bounds.ParentBounds.fixedOffsetX;
                 double y = GameMath.Clamp((int)Bounds.ParentBounds.fixedY + Bounds.ParentBounds.fixedOffsetY, 0, maxy / scale) - Bounds.ParentBounds.fixedOffsetY;
-                
+
                 api.Gui.SetDialogPosition(baseComposer.DialogName, new Vec2i((int)x, (int)y));
 
                 Bounds.ParentBounds.fixedX = x;
@@ -313,10 +313,10 @@ namespace Vintagestory.API.Client
             {
                 listMenu.Open();
                 return;
-            }    
+            }
         }
-        
-        
+
+
 
 
 
@@ -396,7 +396,7 @@ namespace Vintagestory.API.Client
 
         // Single rectangle shape
         /// <summary>
-        /// Adds a dialog title bar to the GUI.  
+        /// Adds a dialog title bar to the GUI.
         /// </summary>
         /// <param name="composer"></param>
         /// <param name="text">The text of the title bar.</param>

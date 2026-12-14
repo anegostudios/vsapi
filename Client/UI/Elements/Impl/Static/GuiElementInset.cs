@@ -33,7 +33,7 @@ namespace Vintagestory.API.Client
                 ctx.Fill();
             }
 
-            EmbossRoundRectangleElement(ctx, Bounds, true, depth);
+            EmbossRoundRectangleElement(ctx, Bounds, true, scaledi(depth), scaledi(-1));
         }
     }
 

@@ -436,6 +436,72 @@ Class StatModifiers
 
 
 
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Vintagestory_API_Common_StatModifiers_NegavtiveEffectColor_" data-uid="Vintagestory.API.Common.StatModifiers.NegavtiveEffectColor*"></a>
+
+  <h3 id="Vintagestory_API_Common_StatModifiers_NegavtiveEffectColor" data-uid="Vintagestory.API.Common.StatModifiers.NegavtiveEffectColor">
+  NegavtiveEffectColor
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string NegavtiveEffectColor { get; set; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_StatModifiers_PositiveEffectColor_" data-uid="Vintagestory.API.Common.StatModifiers.PositiveEffectColor*"></a>
+
+  <h3 id="Vintagestory_API_Common_StatModifiers_PositiveEffectColor" data-uid="Vintagestory.API.Common.StatModifiers.PositiveEffectColor">
+  PositiveEffectColor
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string PositiveEffectColor { get; set; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
   <h2 class="section" id="methods">Methods
 </h2>
 
@@ -545,10 +611,10 @@ Class StatModifiers
 
 
 
-  <a id="Vintagestory_API_Common_StatModifiers_GetDescription_" data-uid="Vintagestory.API.Common.StatModifiers.GetDescription*"></a>
+  <a id="Vintagestory_API_Common_StatModifiers_ContainsNonZeroStats_" data-uid="Vintagestory.API.Common.StatModifiers.ContainsNonZeroStats*"></a>
 
-  <h3 id="Vintagestory_API_Common_StatModifiers_GetDescription_System_Text_StringBuilder_System_Boolean_" data-uid="Vintagestory.API.Common.StatModifiers.GetDescription(System.Text.StringBuilder,System.Boolean)">
-  GetDescription(StringBuilder, bool)
+  <h3 id="Vintagestory_API_Common_StatModifiers_ContainsNonZeroStats" data-uid="Vintagestory.API.Common.StatModifiers.ContainsNonZeroStats">
+  ContainsNonZeroStats()
   
   </h3>
 
@@ -556,7 +622,38 @@ Class StatModifiers
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public virtual void GetDescription(StringBuilder description, bool broken = false)</code></pre>
+    <pre><code class="lang-csharp hljs">public virtual bool ContainsNonZeroStats()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_StatModifiers_GetDescription_" data-uid="Vintagestory.API.Common.StatModifiers.GetDescription*"></a>
+
+  <h3 id="Vintagestory_API_Common_StatModifiers_GetDescription_System_Text_StringBuilder_System_Boolean_System_String_" data-uid="Vintagestory.API.Common.StatModifiers.GetDescription(System.Text.StringBuilder,System.Boolean,System.String)">
+  GetDescription(StringBuilder, bool, string?)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual void GetDescription(StringBuilder description, bool broken = false, string? indentation = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -564,6 +661,8 @@ Class StatModifiers
     <dt><code>description</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.stringbuilder">StringBuilder</a></dt>
     <dd></dd>
     <dt><code>broken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+    <dt><code>indentation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd></dd>
   </dl>
 
@@ -580,8 +679,8 @@ Class StatModifiers
 
   <a id="Vintagestory_API_Common_StatModifiers_GetStatDescription_" data-uid="Vintagestory.API.Common.StatModifiers.GetStatDescription*"></a>
 
-  <h3 id="Vintagestory_API_Common_StatModifiers_GetStatDescription_System_String_System_Single_" data-uid="Vintagestory.API.Common.StatModifiers.GetStatDescription(System.String,System.Single)">
-  GetStatDescription(string, float)
+  <h3 id="Vintagestory_API_Common_StatModifiers_GetStatDescription_System_String_System_Single_System_String_" data-uid="Vintagestory.API.Common.StatModifiers.GetStatDescription(System.String,System.Single,System.String)">
+  GetStatDescription(string, float, string?)
   
   </h3>
 
@@ -592,7 +691,7 @@ Class StatModifiers
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static string GetStatDescription(string entityStatCategory, float value)</code></pre>
+    <pre><code class="lang-csharp hljs">public static string GetStatDescription(string entityStatCategory, float value, string? indentation = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -600,6 +699,8 @@ Class StatModifiers
     <dt><code>entityStatCategory</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd></dd>
     <dt><code>value</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a></dt>
+    <dd></dd>
+    <dt><code>indentation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd></dd>
   </dl>
 

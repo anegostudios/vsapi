@@ -88,6 +88,8 @@ namespace Vintagestory.API.Common
         [DocumentAsJson("Required")]
         public string APName;
 
+        public string AttachmentPointCode => APName;
+
         /// <summary>
         /// The name of attachment point of shape element that should be used as selection box for interactions with this seat
         /// </summary>
@@ -261,7 +263,7 @@ namespace Vintagestory.API.Common
         Vec3f LocalEyePos { get; }
 
         /// <summary>
-        /// Exact position of this seat
+        /// Exact world position of this seat
         /// </summary>
         EntityPos SeatPosition { get; }
 

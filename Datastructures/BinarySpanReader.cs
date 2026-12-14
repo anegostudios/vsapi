@@ -326,31 +326,35 @@ public static class BinarySpanReaderExtensions
     {
         var baseStream = reader.BaseStream;
 
-        bool needsRewinding = false;
-        MemoryStream ms;
-        if (baseStream is MemoryStream _ms) ms = _ms; // The 99% case.
+        BinarySpanReader spanReader;
+
+        MemoryStream? msCopy = null;
+        if (baseStream is MemoryStream ms && ms.TryGetBuffer(out var segment)) // The 99% case.
+        {
+            spanReader = new BinarySpanReader(segment);
+        }
         else
         {
             if (baseStream.CanSeek)
             {
-                try { ms = new MemoryStream((int)baseStream.Length); }
-                catch { ms = new MemoryStream(); }
+                try { msCopy = new MemoryStream((int)baseStream.Length); }
+                catch { msCopy = new MemoryStream(); }
             }
             else
             {
                 throw new NotSupportedException("This no longer supports streams that cannot seek.");
             }
 
-            baseStream.CopyTo(ms);
-            needsRewinding = true;
+            baseStream.CopyTo(msCopy);
+
+            spanReader = new BinarySpanReader(msCopy.GetBuffer().AsSpan(0, (int)msCopy.Length));
         }
 
-        var spanReader = new BinarySpanReader(ms.GetBuffer().AsSpan((int)ms.Position, (int)ms.Length));
         var result = action(ref spanReader, arg1);
 
-        if (needsRewinding)
+        if (msCopy != null) // We need to rewind the original stream if we read more than the BSR processed. This path has already checked that we can seek.
         {
-            var remaining = (int)ms.Length - spanReader.CurrentOffset;
+            var remaining = (int)msCopy.Length - spanReader.CurrentOffset;
             if (remaining > 0)
             {
                 reader.BaseStream.Seek(-remaining, SeekOrigin.Current);

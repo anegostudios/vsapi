@@ -11,12 +11,15 @@ public class PModuleOnGround : PModule
 {
     // Time in milliseconds when jumping is blocked, after last jump
     private const long MinimumJumpInterval = 500;
+    private const float frameTime = 1 / 60f;
+    //Use normal ground grip as the reference to estimate how far it will slide.
+    private const double defaultGroundDragFactor = 0.3;
 
     // Time the player last jumped.
     private long lastJump;
 
     // Factor motion will be slowed by the ground.
-    private double groundDragFactor = 0.3f;
+    private double groundDragFactor = (float)defaultGroundDragFactor;
 
     private float accum;
 
@@ -25,14 +28,14 @@ public class PModuleOnGround : PModule
     // Getting knocked back disables coyote time for a while
     private float knockBackTimer;
 
-    private float knockbackStrength;
+    private float knockbackFrictionDuration;
 
     private double motionDeltaX;
     private double motionDeltaZ;
 
     public override void Initialize(JsonObject config, Entity entity)
     {
-        if (config != null) groundDragFactor = 0.3 * (float)config["groundDragFactor"].AsDouble(1);
+        if (config != null) groundDragFactor = defaultGroundDragFactor * (float)config["groundDragFactor"].AsDouble(1);
     }
 
     public override bool Applicable(Entity entity, EntityPos pos, EntityControls controls)
@@ -49,8 +52,8 @@ public class PModuleOnGround : PModule
             if (entity.Attributes.GetInt("dmgkb") > 0)
             {
                 coyoteTimer = 0;
-                knockbackStrength = Math.Min(1f, (float)entity.WatchedAttributes.GetDouble("kbstrength") * 4);
-                knockBackTimer = knockbackStrength;
+                knockbackFrictionDuration = entity.WatchedAttributes.GetFloat("kbFrictionDuration");
+                knockBackTimer = knockbackFrictionDuration;
                 return onGround;    //  Effectively:     return onGround || coyoteTimer > 0;
             }
 
@@ -59,6 +62,42 @@ public class PModuleOnGround : PModule
 
         return onGround;
     }
+
+    public static double EstimateKnockback(Entity entity, double distance, float frictionDuration)
+    {
+        if (distance == 0) return 0;
+
+        bool clientPhysics = entity is EntityPlayer
+            || !entity.IsControlledByServer(entity.GetBehavior<PhysicsBehaviorBase>()?.mountableSupplier);
+        float dt = clientPhysics ? frameTime : GlobalConstants.PhysicsFrameTime;
+        float groundFrames = dt / frameTime;
+        float airDrag = (float)Math.Pow(GlobalConstants.AirDragAlways, dt * 33);
+        double normalGroundDrag = 1 - defaultGroundDragFactor;
+        double normalDrag = Math.Pow(normalGroundDrag, groundFrames) * airDrag;
+
+        float timeLeft = frictionDuration - dt;
+        double motion = 1;
+        double motionSum = motion;
+
+        while (timeLeft > dt)
+        {
+            timeLeft -= dt;
+            motion *= isKnockbackGliding(timeLeft, frictionDuration)
+                ? airDrag
+                : airDrag * Math.Pow(
+                    normalGroundDrag + getKnockbackDragAdjustment(defaultGroundDragFactor, timeLeft, frictionDuration),
+                    groundFrames);
+            motionSum += motion;
+        }
+
+        motionSum += motion * normalDrag / (1 - normalDrag);
+        return distance / (motionSum * (dt * 60));
+    }
+
+    private static bool isKnockbackGliding(float timeLeft, float frictionDuration) => timeLeft > frictionDuration / 2;
+
+    private static double getKnockbackDragAdjustment(double groundDragFactor, float timeLeft, float frictionDuration)
+        => groundDragFactor * timeLeft / frictionDuration;
 
     public override void DoApply(float dt, Entity entity, EntityPos pos, EntityControls controls)
     {
@@ -70,7 +109,7 @@ public class PModuleOnGround : PModule
             knockBackTimer = Math.Max(0, knockBackTimer - dt);
         }
 
-        if (knockBackTimer > knockbackStrength / 2)
+        if (isKnockbackGliding(knockBackTimer, knockbackFrictionDuration))
         {
             return;
         }
@@ -81,7 +120,6 @@ public class PModuleOnGround : PModule
 
         // Only accumulator in physics modules.
         float accum = Math.Min(1, this.accum + dt);    // Local variable for accum for performance, we set back the field at the end of checks
-        float frameTime = 1 / 60f;
 
         // Move by current walk vector (set in AI and by player).
         double multiplier = (entity as EntityAgent).GetWalkSpeedMultiplier(groundDragFactor);
@@ -93,7 +131,7 @@ public class PModuleOnGround : PModule
         if (knockBackTimer > 0f)
         {
             walkX = walkZ = 0;
-            groundDrag += groundDragFactor * knockBackTimer / knockbackStrength;
+            groundDrag += getKnockbackDragAdjustment(groundDragFactor, knockBackTimer, knockbackFrictionDuration);
         }
 
         while (accum > frameTime)                   // radfast 6.2.25: This is always going to be true at least once and likely twice on a server, as frameTime is so small. Therefore in perfomance terms it's OK to get the belowBlock even prior to testing this condition

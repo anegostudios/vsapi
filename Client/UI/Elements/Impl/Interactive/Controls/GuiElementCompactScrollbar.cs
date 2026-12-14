@@ -37,10 +37,10 @@ namespace Vintagestory.API.Client
             Bounds.CalcWorldBounds();
 
             ctxStatic.SetSourceRGBA(0, 0, 0, 0.2);
-            RoundRectangle(ctxStatic, Bounds.drawX, Bounds.drawY, Bounds.InnerWidth, Bounds.InnerHeight, 1);
+            RoundRectangle(ctxStatic, Bounds.drawX, Bounds.drawY, Bounds.InnerWidth, Bounds.InnerHeight, scaled(1));
             ctxStatic.Fill();
 
-            EmbossRoundRectangleElement(ctxStatic, Bounds, true, 2, 1);
+            EmbossRoundRectangleElement(ctxStatic, Bounds, true, scaledi(2), scaledi(1));
 
             RecomposeHandle();
         }
@@ -52,11 +52,11 @@ namespace Vintagestory.API.Client
             ImageSurface surface = new ImageSurface(Format.Argb32, (int)Bounds.InnerWidth-1, (int)currentHandleHeight + 1);
             Context ctx = genContext(surface);
 
-            RoundRectangle(ctx, 0, 0, Bounds.InnerWidth - 1, currentHandleHeight, 2);
+            RoundRectangle(ctx, 0, 0, Bounds.InnerWidth - 1, currentHandleHeight, scaled(2));
             ctx.SetSourceRGBA(GuiStyle.DialogDefaultBgColor[0], GuiStyle.DialogDefaultBgColor[1], GuiStyle.DialogDefaultBgColor[2], GuiStyle.DialogDefaultBgColor[3]);
             ctx.Fill();
 
-            EmbossRoundRectangleElement(ctx, 0, 0, Bounds.InnerWidth - 1, currentHandleHeight, false, 2, 2);
+            EmbossRoundRectangleElement(ctx, 0, 0, Bounds.InnerWidth - 1, currentHandleHeight, false, scaledi(2), scaledi(2));
 
             generateTexture(surface, ref handleTexture);
 

@@ -124,9 +124,8 @@ namespace Vintagestory.API.MathTools
         public static int ReverseColorBytes(int color)
         {
             return
-                (int)(color & 0xff000000) |
+                (int)(color & 0xff00ff00) |
                 (((color >> 16) & 0xff) << 0) |
-                (((color >> 8) & 0xff) << 8) |
                 ((color & 0xff) << 16)
             ;
         }

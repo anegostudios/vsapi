@@ -11,6 +11,6 @@ namespace Vintagestory.API.Common
         /// <summary>
         /// Overrides standard method for attaching gears to entity shape in 'EntityBehaviorContainer'
         /// </summary>
-        Shape AddGearToShape(Shape entityShape, ItemSlot gearslot, string slotCode, string shapePathForLogging, ref bool shapeIsCloned, ref string[] willDeleteElements, IDictionary<string, CompositeTexture>? collectedTextures);
+        Shape AddGearToShape(Shape entityShape, ItemSlot gearslot, string slotCode, string shapePathForLogging, ref bool shapeIsCloned, ref string[]? willDeleteElements, IDictionary<string, CompositeTexture>? collectedTextures);
     }
 }

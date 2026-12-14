@@ -41,7 +41,7 @@ namespace Vintagestory.API.Common
         public bool IsArmorType(ItemSlot slot);
         public EnumCharacterDressType GetDressType(ItemSlot slot);
         public StatModifiers GetStatModifiers(ItemSlot slot);
-        public ProtectionModifiers GetProtectionModifiers(ItemSlot slot);
+        public IProtectionModifiers GetProtectionModifiers(ItemSlot slot);
         public AssetLocation[] GetFootStepSounds(ItemSlot slot);
         public float GetMaxWarmth(ItemSlot slot);
     }
@@ -384,9 +384,11 @@ namespace Vintagestory.API.Common
 
             if (mode == EnumInteractMode.Attack)
             {
-                float damage = slot.Itemstack == null ? 0.5f : slot.Itemstack.Collectible.GetAttackPower(slot.Itemstack);
+                var damageModeType = (byEntity as EntityPlayer)?.GetHeldAttackDamageType(slot);
+                float damage = IHeldAttackDamageModes.GetCommittedAttackPower(slot.Itemstack, damageModeType)
+                    ?? slot.Itemstack?.Collectible.GetAttackPower(slot.Itemstack) ?? 0.5f;
                 int damagetier = slot.Itemstack == null ? 0 : slot.Itemstack.Collectible.GetToolTier(slot);
-                var damageType = (byEntity as EntityPlayer)?.GetHeldAttackDamageType(slot)
+                var damageType = damageModeType
                     ?? slot.Itemstack?.Collectible.GetDamageType(slot.Itemstack)
                     ?? EnumDamageType.BluntAttack;
                 var kbStrength = slot.Itemstack == null ? 1f : slot.Itemstack.Collectible.GetKnockbackStrength(slot.Itemstack);
@@ -784,6 +786,19 @@ namespace Vintagestory.API.Common
             }
         }
 
+        public override void OnAsyncParticleTick(float dt, IAsyncParticleManager manager)
+        {
+            base.OnAsyncParticleTick(dt, manager);
+
+            EntityPos herepos = Pos;
+            bool moving = herepos.Motion.LengthSq() > 0.00001 && !servercontrols.NoClip;
+            if ((FeetInLiquid || Swimming) && moving && Properties.Habitat != EnumHabitat.Underwater)
+            {
+                SpawnFloatingSediment(manager);
+            }
+        }
+
+
         protected virtual void SpawnFloatingSediment(IAsyncParticleManager manager)
         {
             ICoreClientAPI capi = (Api as ICoreClientAPI);
@@ -794,10 +809,14 @@ namespace Vintagestory.API.Common
             SplashParticleProps.BasePos.Set(herepos.X - width / 2, herepos.InternalY + 0, herepos.Z - width / 2);
             SplashParticleProps.AddPos.Set(width, 0.5, width);
 
-            float mot = (float)herepos.Motion.Length();
+            float mot = (float)GameMath.Clamp(herepos.Motion.Length(), 0, 1);
             SplashParticleProps.AddVelocity.Set((float)herepos.Motion.X * 20f, 0, (float)herepos.Motion.Z * 20f);
-            float f = Properties.Attributes?["extraSplashParticlesMul"].AsFloat(1) ?? 1;
-            SplashParticleProps.QuantityMul = 0.15f * mot * 5 * 2 * f;
+
+            // At least mul of 1, otherwise hares don't spawn barely any splash particles and it looks silly
+            float defaultMul = Math.Max(1f, Properties.Weight / 40);
+
+            float mul = Properties.Attributes?["extraSplashParticlesMul"].AsFloat(defaultMul) ?? defaultMul;
+            SplashParticleProps.QuantityMul = 0.15f * mot * 5 * 2 * mul;
 
             World.SpawnParticles(SplashParticleProps);
 
@@ -808,11 +827,11 @@ namespace Vintagestory.API.Common
             FloatingSedimentParticles.SedimentPos.SetAndCorrectDimension((int)herepos.X, (int)herepos.InternalY - 1, (int)herepos.Z);
 
             var block = FloatingSedimentParticles.SedimentBlock = World.BlockAccessor.GetBlock(FloatingSedimentParticles.SedimentPos);
-            if (insideBlock != null && (block.BlockMaterial == EnumBlockMaterial.Gravel || block.BlockMaterial == EnumBlockMaterial.Soil || block.BlockMaterial == EnumBlockMaterial.Sand))
+            if (OnGround && insideBlock != null && (block.BlockMaterial == EnumBlockMaterial.Gravel || block.BlockMaterial == EnumBlockMaterial.Soil || block.BlockMaterial == EnumBlockMaterial.Sand))
             {
                 FloatingSedimentParticles.BasePos.Set(SplashParticleProps.BasePos);
                 FloatingSedimentParticles.AddPos.Set(SplashParticleProps.AddPos);
-                FloatingSedimentParticles.quantity = mot * 150;
+                FloatingSedimentParticles.quantity = GameMath.Clamp(mot * 75 * mul, 0, 300);
 
                 FloatingSedimentParticles.waterColor = insideBlock.GetColor(capi, FloatingSedimentParticles.SedimentPos);
                 manager.Spawn(FloatingSedimentParticles);

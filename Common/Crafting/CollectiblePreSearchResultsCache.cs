@@ -3,12 +3,13 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using Vintagestory.API.Datastructures;
 
 namespace Vintagestory.API.Common
 {
     /// <summary>
-    /// Caches results of wildcard pre search among collectibles.
-    /// Use it to get list of collectibles before applying wildcard search, to reduce number of wildcard evaluations on collectibles codes.
+    /// Caches collectible searches during recipe loading
     /// </summary>
     public sealed class CollectiblePreSearchResultsCache
     {
@@ -22,9 +23,25 @@ namespace Vintagestory.API.Common
             return collectibles;
         }
 
-        public void Clear() => cache.Clear();
+        public IReadOnlyList<CollectibleObject> GetOrCreate(IWorldAccessor world, ComplexTagCondition<TagSet> tags)
+        {
+            if (tags.conditions == null) tags.isDisjunctive = false;
+
+            var matches = tagMatches.GetValue(world, _ => new());
+            return matches.GetOrAdd(tags, condition => world.Collectibles
+                .Where(collectible => collectible?.Code != null)
+                .Where(collectible => condition.Matches(collectible.Tags))
+                .ToArray());
+        }
+
+        public void Clear()
+        {
+            cache.Clear();
+            tagMatches.Clear();
+        }
 
         private readonly ConcurrentDictionary<string, List<CollectibleObject>> cache = new();
+        private readonly ConditionalWeakTable<IWorldAccessor, ConcurrentDictionary<ComplexTagCondition<TagSet>, CollectibleObject[]>> tagMatches = new();
 
         private static string getCodeBeforeWildcard(string codePath)
         {

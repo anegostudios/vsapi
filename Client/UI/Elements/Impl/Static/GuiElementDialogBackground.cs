@@ -45,7 +45,7 @@ namespace Vintagestory.API.Client
             {
                 ctx.SetSourceRGBA(GuiStyle.DialogLightBgColor[0] * 2.1, GuiStyle.DialogStrongBgColor[1] * 2.1, GuiStyle.DialogStrongBgColor[2] * 2.1, 1);
 
-                ctx.LineWidth = strokeWidth * 2;
+                ctx.LineWidth = scaled(strokeWidth) * 2;
                 ctx.StrokePreserve();
 
                 // Better error reporting. Wrong dimensions would cause a invalid memory write and consequent unintuitive crash in the blur method
@@ -72,7 +72,7 @@ namespace Vintagestory.API.Client
             if (Shade)
             {
                 ctx.SetSourceRGBA(new double[] { 45 / 255.0, 35 / 255.0, 33 / 255.0, Alpha * Alpha });
-                ctx.LineWidth = strokeWidth;
+                ctx.LineWidth = scaled(strokeWidth);
                 ctx.Stroke();
             } else
             {

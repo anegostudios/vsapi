@@ -2255,7 +2255,7 @@ namespace Vintagestory.API.Common
 
             if (GetKnockbackStrength(stack) != 1f || Attributes?.IsTrue("showKnockbackStrength") == true)
             {
-                dsc.AppendLine(Lang.Get("Knockback Strength: {0:0.#}%", 100*GetKnockbackStrength(stack)));
+                dsc.AppendLine(Lang.Get("Knockback distance: {0:0.##} m", GetKnockbackStrength(stack)));
             }
 
             if (GetAttackRange(stack) > GlobalConstants.DefaultAttackRange)

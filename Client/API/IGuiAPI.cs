@@ -1,4 +1,5 @@
-﻿using Cairo;
+using Cairo;
+using System;
 using System.Collections.Generic;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
@@ -177,10 +178,18 @@ namespace Vintagestory.API.Client
         /// <param name="guiDialog">The dialogue to be closed.</param>
         void TriggerDialogClosed(GuiDialog guiDialog);
 
+        [Obsolete("Prefer "+nameof(PromptOpenWithDefaultWebBrowser)+" or "+nameof(PromptOpenWithDefaultSchemaHandler))]
+        void OpenLink(string href) => PromptOpenWithDefaultSchemaHandler(href);
+
         /// <summary>
-        /// Opens up a confirm dialog asking the player if he wants to open an external link
+        /// Opens up a confirm dialog asking the player if he wants to open an external link in the system default web browser.
         /// </summary>
-        /// <param name="href"></param>
-        void OpenLink(string href);
+        void PromptOpenWithDefaultWebBrowser(string uri);
+
+        /// <summary>
+        /// Opens up a confirm dialog asking the player if he wants to open an external link with the system default handler for its schema.<br/>
+        /// If you pass a local path to this it will open the file with the application associated with the file type on the current computer.
+        /// </summary>
+        void PromptOpenWithDefaultSchemaHandler(string uri);
     }
 }

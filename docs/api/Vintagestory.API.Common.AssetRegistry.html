@@ -247,51 +247,16 @@ Class AssetRegistry
   <a id="Vintagestory_API_Common_AssetRegistry_Collection_" data-uid="Vintagestory.API.Common.AssetRegistry.Collection*"></a>
 
   <h3 id="Vintagestory_API_Common_AssetRegistry_Collection__1" data-uid="Vintagestory.API.Common.AssetRegistry.Collection``1">
-  Collection&lt;TDefinition&gt;()
+  Collection&lt;TAssetInterface&gt;()
   
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Ensures the collection of type <code class="typeparamref">TAssetInterface</code> is registered and returns it.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static AssetCollection&lt;TDefinition&gt; Collection&lt;TDefinition&gt;() where TDefinition : IBuildableAsset&lt;IAssetInstance&gt;</code></pre>
-  </div>
-
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Vintagestory.API.Common.AssetCollection-1.html">AssetCollection</a>&lt;TDefinition&gt;</dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>TDefinition</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-  <a id="Vintagestory_API_Common_AssetRegistry_RegisterCollection_" data-uid="Vintagestory.API.Common.AssetRegistry.RegisterCollection*"></a>
-
-  <h3 id="Vintagestory_API_Common_AssetRegistry_RegisterCollection__1" data-uid="Vintagestory.API.Common.AssetRegistry.RegisterCollection``1">
-  RegisterCollection&lt;TAssetInterface&gt;()
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static AssetCollection&lt;TAssetInterface&gt; RegisterCollection&lt;TAssetInterface&gt;() where TAssetInterface : IBuildableAsset&lt;IAssetInstance&gt;</code></pre>
+    <pre><code class="lang-csharp hljs">public static AssetCollection&lt;TAssetInterface&gt; Collection&lt;TAssetInterface&gt;() where TAssetInterface : IBuildableAsset&lt;IAssetInstance&gt;</code></pre>
   </div>
 
 
@@ -354,47 +319,6 @@ Class AssetRegistry
 
 
 
-  <a id="Vintagestory_API_Common_AssetRegistry_TryGetCollectionFor_" data-uid="Vintagestory.API.Common.AssetRegistry.TryGetCollectionFor*"></a>
-
-  <h3 id="Vintagestory_API_Common_AssetRegistry_TryGetCollectionFor__1_Vintagestory_API_Common_IAssetCollection__" data-uid="Vintagestory.API.Common.AssetRegistry.TryGetCollectionFor``1(Vintagestory.API.Common.IAssetCollection@)">
-  TryGetCollectionFor&lt;TDefinition&gt;(out IAssetCollection)
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static bool TryGetCollectionFor&lt;TDefinition&gt;(out IAssetCollection collection)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>collection</code> <a class="xref" href="Vintagestory.API.Common.IAssetCollection.html">IAssetCollection</a></dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>TDefinition</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
   <a id="Vintagestory_API_Common_AssetRegistry_TryGetPolymorphicElementsFor_" data-uid="Vintagestory.API.Common.AssetRegistry.TryGetPolymorphicElementsFor*"></a>
 
   <h3 id="Vintagestory_API_Common_AssetRegistry_TryGetPolymorphicElementsFor_System_Type_System_Collections_Generic_IReadOnlyList_System_Type___" data-uid="Vintagestory.API.Common.AssetRegistry.TryGetPolymorphicElementsFor(System.Type,System.Collections.Generic.IReadOnlyList{System.Type}@)">
@@ -422,37 +346,6 @@ Class AssetRegistry
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
     <dd></dd>
   </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Vintagestory_API_Common_AssetRegistry_WriteJsonSchemasToDisk_" data-uid="Vintagestory.API.Common.AssetRegistry.WriteJsonSchemasToDisk*"></a>
-
-  <h3 id="Vintagestory_API_Common_AssetRegistry_WriteJsonSchemasToDisk_System_String_" data-uid="Vintagestory.API.Common.AssetRegistry.WriteJsonSchemasToDisk(System.String)">
-  WriteJsonSchemasToDisk(string)
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void WriteJsonSchemasToDisk(string path)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>path</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-  </dl>
-
 
 
 

@@ -941,7 +941,24 @@ namespace Vintagestory.API.Common.Entities
             TeleportToDouble(position.X, position.InternalY, position.Z, onTeleported);
         }
 
+        private (double motion, float frictionDuration) prepareKnockback(DamageSource damageSource)
+        {
+            double distanceBeforeWeight = (double)damageSource.KnockbackStrength
+                * GameMath.Clamp(1 - Properties.KnockbackResistance, 0, 10f);
+            double distance = distanceBeforeWeight;
 
+            if (damageSource.SourceEntity is EntityAgent attacker
+                && (damageSource.Source == EnumDamageSource.Player || damageSource.Source == EnumDamageSource.Entity)
+                && attacker.Properties.Weight > 0 && Properties.Weight > 0)
+            {
+                double massRatio = (double)attacker.Properties.Weight / Properties.Weight;
+                distance *= (float)(2.5 * massRatio / (1.5 + massRatio));
+            }
+
+            const double frictionSecondsPerMeter = 0.4;
+            float frictionDuration = (float)Math.Min(1, Math.Min(distanceBeforeWeight, distance) * frictionSecondsPerMeter);
+            return (PModuleOnGround.EstimateKnockback(this, distance, frictionDuration), frictionDuration);
+        }
 
         /// <summary>
         /// Called when the entity should be receiving damage from given source
@@ -959,6 +976,9 @@ namespace Vintagestory.API.Common.Entities
                     behavior.OnEntityReceiveDamage(damageSource, ref damage);
                 }
 
+                var sourcePosition = damageSource.TicksPerDuration < 2 ? damageSource.GetSourcePosition() : null;
+                var knockback = sourcePosition != null ? prepareKnockback(damageSource) : default;
+
                 if (damageSource.Type != EnumDamageType.Heal && damage > 0)
                 {
                     // Damage over time is not instant
@@ -973,7 +993,7 @@ namespace Vintagestory.API.Common.Entities
                     }
                 }
 
-                if (damageSource.GetSourcePosition() != null && damageSource.TicksPerDuration < 2)
+                if (sourcePosition != null)
                 {
                     bool verticalAttack = false;
                     if (damageSource.GetAttackAngle(Pos.XYZ, out var attackYaw, out var attackPitch))
@@ -981,30 +1001,19 @@ namespace Vintagestory.API.Common.Entities
                         verticalAttack = Math.Abs(attackPitch) > 80 * GameMath.DEG2RAD || Math.Abs(attackPitch) < 10 * GameMath.DEG2RAD;
                     }
 
-                    Vec3d dir = (Pos.XYZ - damageSource.GetSourcePosition()).Normalize();
-
-                    float factor = damageSource.KnockbackStrength * GameMath.Clamp((1 - Properties.KnockbackResistance) / 10f, 0, 1);
-                    float unscaledFactor = factor;
-
-                    if (damageSource.SourceEntity is EntityAgent attacker
-                        && (damageSource.Source == EnumDamageSource.Player || damageSource.Source == EnumDamageSource.Entity)
-                        && attacker.Properties.Weight > 0 && Properties.Weight > 0)
-                    {
-                        double massRatioPower = Math.Pow((double)attacker.Properties.Weight / Properties.Weight, 1.2);
-                        factor *= (float)(3 * massRatioPower / (2 + massRatioPower));
-                    }
+                    Vec3d dir = (Pos.XYZ - sourcePosition).Normalize();
 
                     if (World.Side == EnumAppSide.Client) WatchedAttributes.SetBool("clearPosLerp", true);
 
                     WatchedAttributes.SetFloat("onHurtDir", (float)Math.Atan2(dir.X, dir.Z));
-                    WatchedAttributes.SetDouble("kbstrength", Math.Min(unscaledFactor, factor));
-                    WatchedAttributes.SetDouble("kbdirX", dir.X * factor);
-                    WatchedAttributes.SetDouble("kbdirY", dir.Y * factor);
-                    WatchedAttributes.SetDouble("kbdirZ", dir.Z * factor);
+                    WatchedAttributes.SetFloat("kbFrictionDuration", knockback.frictionDuration);
+                    WatchedAttributes.SetDouble("kbdirX", dir.X * knockback.motion);
+                    WatchedAttributes.SetDouble("kbdirY", dir.Y * knockback.motion);
+                    WatchedAttributes.SetDouble("kbdirZ", dir.Z * knockback.motion);
 
                 } else
                 {
-                    WatchedAttributes.SetDouble("kbstrength", 0);
+                    WatchedAttributes.SetFloat("kbFrictionDuration", 0f);
                     WatchedAttributes.SetDouble("kbdirX", 0);
                     WatchedAttributes.SetDouble("kbdirY", 0);
                     WatchedAttributes.SetDouble("kbdirZ", 0);

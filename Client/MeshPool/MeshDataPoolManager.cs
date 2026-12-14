@@ -171,7 +171,7 @@ namespace Vintagestory.API.Client
             if (currShader.HasUniform("modelViewMatrix"))
             {
                 // Normal pass: replace the model view matrix with the mini dimension matrix
-                currShader.UniformMatrix("modelViewMatrix", dimension.GetRenderTransformMatrix(masterPool.currentModelViewMatrix, playerpos));
+                currShader.UniformMatrix("modelViewMatrix", dimension.GetRenderTransformMatrix(masterPool.currentModelViewMatrix, playerpos, capi.World));
                 revertModelviewMatrix = true;
                 if (currShader.HasUniform("forcedTransparency"))
                 {
@@ -183,14 +183,14 @@ namespace Vintagestory.API.Client
             else if (currShader.HasUniform("mvpMatrix"))
             {
                 // The shadow pass uses a different matrix
-                currShader.UniformMatrix("mvpMatrix", dimension.GetRenderTransformMatrix(masterPool.shadowMVPMatrix, playerpos));
+                currShader.UniformMatrix("mvpMatrix", dimension.GetRenderTransformMatrix(masterPool.shadowMVPMatrix, playerpos, capi.World));
                 revertMVPMatrix = true;
             }
 
             currShader.Uniform(originUniformName, tmp.Set(
-                        (float)(pool.PoolOrigin.X + renderOffset.X - playerpos.X),
-                        (float)(pool.PoolOrigin.Y + renderOffset.Y - playerpos.Y),
-                        (float)(pool.PoolOrigin.Z + renderOffset.Z - playerpos.Z)
+                (float)(pool.PoolOrigin.X + renderOffset.X - playerpos.X),
+                (float)(pool.PoolOrigin.Y + renderOffset.Y - playerpos.Y),
+                (float)(pool.PoolOrigin.Z + renderOffset.Z - playerpos.Z)
             ));
 
             try
@@ -200,12 +200,9 @@ namespace Vintagestory.API.Client
             finally
             {
                 // Restore matrices and transparency even when drawing threw
-                if (revertModelviewMatrix)
-                    capi.Render.CurrentActiveShader.UniformMatrix("modelViewMatrix", masterPool.currentModelViewMatrix);
-                if (revertMVPMatrix)
-                    capi.Render.CurrentActiveShader.UniformMatrix("mvpMatrix", masterPool.shadowMVPMatrix);
-                if (revertTransparency)
-                    capi.Render.CurrentActiveShader.Uniform("forcedTransparency", 0f);
+                if (revertModelviewMatrix) capi.Render.CurrentActiveShader.UniformMatrix("modelViewMatrix", masterPool.currentModelViewMatrix);
+                if (revertMVPMatrix) capi.Render.CurrentActiveShader.UniformMatrix("mvpMatrix", masterPool.shadowMVPMatrix);
+                if (revertTransparency) capi.Render.CurrentActiveShader.Uniform("forcedTransparency", 0f);
             }
         }
 

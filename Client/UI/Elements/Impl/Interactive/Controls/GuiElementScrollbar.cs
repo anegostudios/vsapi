@@ -81,7 +81,7 @@ namespace Vintagestory.API.Client
             ElementRoundRectangle(ctxStatic, Bounds, false);
             ctxStatic.Fill();
 
-            EmbossRoundRectangleElement(ctxStatic, Bounds, true);
+            EmbossRoundRectangleElement(ctxStatic, Bounds, true, scaledi(2), scaledi(-1));
 
             RecomposeHandle();
         }
@@ -96,13 +96,13 @@ namespace Vintagestory.API.Client
             ImageSurface surface = new ImageSurface(Format.Argb32, w, h);
             Context ctx = genContext(surface);
 
-            RoundRectangle(ctx, 0, 0, w, h, 1);
+            RoundRectangle(ctx, 0, 0, w, h, scaled(1));
             ctx.SetSourceRGBA(GuiStyle.DialogHighlightColor);
             ctx.FillPreserve();
             ctx.SetSourceRGBA(0, 0, 0, 0.4);
             ctx.Fill();
 
-            EmbossRoundRectangleElement(ctx, 0, 0, w, h, false, 2, 1);
+            EmbossRoundRectangleElement(ctx, 0, 0, w, h, false, scaledi(2), scaledi(1));
 
             generateTexture(surface, ref handleTexture);
 

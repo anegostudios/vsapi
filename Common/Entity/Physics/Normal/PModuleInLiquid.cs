@@ -28,8 +28,6 @@ public class PModuleInLiquid : PModule
 
     public override void DoApply(float dt, Entity entity, EntityPos pos, EntityControls controls)
     {
-        // If entity is alive and swimming.
-        if (entity.Swimming && entity.Alive) HandleSwimming(dt, entity, pos, controls);
         // Move entity by push vector of block.
         tmpPos ??= new BlockPos(pos.Dimension);
         tmpPos.Set(pos);
@@ -43,6 +41,9 @@ public class PModuleInLiquid : PModule
                 pos.Motion.Add(pushVector);
             }
         }
+
+        // Include currents in the surface limit for underwater creatures.
+        if (entity.Swimming && entity.Alive) HandleSwimming(dt, entity, pos, controls);
     }
 
     public virtual void HandleSwimming(float dt, Entity entity, EntityPos pos, EntityControls controls)
@@ -75,21 +76,24 @@ public class PModuleInLiquid : PModule
             yMotion = controls.FlyVector.Y * (1 + Push) * 0.03f * swimLineSubmergedness;
         }
 
-        // Fish motion.
+        double maxUpwardMotion = 999.0;
         if (entity.Properties.Habitat == EnumHabitat.Underwater && inBlock.IsLiquid() && !aboveBlock.IsLiquid())
         {
-            float maxY = (int)pos.Y + (inBlock.LiquidLevel / 8f) - entity.CollisionBox.Y2;
-            if (pos.Y > maxY)
+            double clearance = waterY - pos.Y - entity.CollisionBox.Y2;
+            if (clearance < 0.1)
             {
-                yMotion = -GameMath.Clamp(pos.Y - maxY, 0, 0.05);
+                yMotion = Math.Max((clearance - 0.1f) / 4, -0.05);
             }
+
+            if (dt > 0) maxUpwardMotion = Math.Max(0f, clearance - 0.1f) / (dt * 60f);
         }
-        
+
         // Finally add to motion for this tick.
         pos.Motion.Add(
             Swimspeed * controls.FlyVector.X * (1 + Push) * 0.03f,
             Swimspeed * yMotion,
             Swimspeed * controls.FlyVector.Z * (1 + Push) * 0.03f
         );
+        pos.Motion.Y = Math.Min(pos.Motion.Y, maxUpwardMotion);
     }
 }

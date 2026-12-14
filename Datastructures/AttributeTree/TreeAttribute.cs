@@ -875,8 +875,6 @@ namespace Vintagestory.API.Datastructures
         {
             if (other is not TreeAttribute otherTree) return false;
 
-            if (attributes.Count > otherTree.attributes.Count) return false;
-
             foreach (var val in attributes)
             {
                 if (GlobalConstants.IgnoredStackAttributes.Contains(val.Key)) continue;

@@ -172,5 +172,5 @@ public class ProjectileJsonConfig : IProjectileJsonConfig
     /// <summary>
     /// Projectile weight used for knockback calculations.
     /// </summary>
-    public float Weight { get; set; } = -1;
+    public float Weight { get; set; } = 0.1f;
 }

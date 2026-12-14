@@ -14,6 +14,8 @@ namespace Vintagestory.API.MathTools
         [FieldOffset(0)]
         public int AsInt;
         [FieldOffset(0)]
+        public uint AsUInt;
+        [FieldOffset(0)]
         public byte R;
         [FieldOffset(1)]
         public byte G;
@@ -50,9 +52,27 @@ namespace Vintagestory.API.MathTools
             AsInt = color;
         }
 
+        public VSColor(uint color) : this()
+        {
+            AsInt = (int)color;
+        }
+
         public VSColor(byte r, byte g, byte b, byte a) : this()
         {
             AsInt = r | (g << 8) | (b << 16) | (a << 24);
+        }
+
+        public static VSColor FromARGB(uint argb)
+        {
+            return new VSColor(ColorUtil.ReverseColorBytes((int)argb));
+        }
+
+        public static bool ApproximatelyEqual(VSColor a, VSColor b, int tolerance)
+        {
+            return Math.Abs(a.R - b.R) <= tolerance
+                && Math.Abs(a.G - b.G) <= tolerance
+                && Math.Abs(a.B - b.B) <= tolerance
+                && Math.Abs(a.A - b.A) <= tolerance;
         }
     }
 
@@ -81,7 +101,11 @@ namespace Vintagestory.API.MathTools
         HueShift,
         SaturationBlend,
         LuminosityBlend,
-        HueSaturationBlend
+        HueSaturationBlend,
+        Add,
+        Subtract,
+        GrainExtract,
+        GrainMerge,
     }
 
 
@@ -113,7 +137,11 @@ namespace Vintagestory.API.MathTools
                 HueShift,
                 SaturationBlend,
                 LuminosityBlend,
-                HueSaturationBlend
+                HueSaturationBlend,
+                Add,
+                Subtract,
+                GrainExtract,
+                GrainMerge,
             };
         }
 
@@ -1027,6 +1055,57 @@ namespace Vintagestory.API.MathTools
             return lhs.AsInt;
         }
 
+        public static int Add(int rgb1, int rgb2)
+        {
+            VSColor lhs = new(rgb1);
+            VSColor rhs = new(rgb2);
+
+            float a = rhs.An;
+            lhs.R = (byte)Math.Clamp((int)Math.Round(lhs.R + rhs.R * a), 0, 255);
+            lhs.G = (byte)Math.Clamp((int)Math.Round(lhs.G + rhs.G * a), 0, 255);
+            lhs.B = (byte)Math.Clamp((int)Math.Round(lhs.B + rhs.B * a), 0, 255);
+
+            return lhs.AsInt;
+        }
+
+        public static int Subtract(int rgb1, int rgb2)
+        {
+            VSColor lhs = new(rgb1);
+            VSColor rhs = new(rgb2);
+
+            float a = rhs.An;
+            lhs.R = (byte)Math.Clamp((int)Math.Round(lhs.R - rhs.R * a), 0, 255);
+            lhs.G = (byte)Math.Clamp((int)Math.Round(lhs.G - rhs.G * a), 0, 255);
+            lhs.B = (byte)Math.Clamp((int)Math.Round(lhs.B - rhs.B * a), 0, 255);
+
+            return lhs.AsInt;
+        }
+
+        public static int GrainExtract(int rgb1, int rgb2)
+        {
+            VSColor lhs = new(rgb1);
+            VSColor rhs = new(rgb2);
+
+            float a = rhs.An;
+            lhs.R = (byte)Math.Clamp((int)Math.Round(lhs.R - (rhs.R - 128) * a), 0, 255);
+            lhs.G = (byte)Math.Clamp((int)Math.Round(lhs.G - (rhs.G - 128) * a), 0, 255);
+            lhs.B = (byte)Math.Clamp((int)Math.Round(lhs.B - (rhs.B - 128) * a), 0, 255);
+
+            return lhs.AsInt;
+        }
+
+        public static int GrainMerge(int rgb1, int rgb2)
+        {
+            VSColor lhs = new(rgb1);
+            VSColor rhs = new(rgb2);
+
+            float a = rhs.An;
+            lhs.R = (byte)Math.Clamp((int)Math.Round(lhs.R + (rhs.R - 128) * a), 0, 255);
+            lhs.G = (byte)Math.Clamp((int)Math.Round(lhs.G + (rhs.G - 128) * a), 0, 255);
+            lhs.B = (byte)Math.Clamp((int)Math.Round(lhs.B + (rhs.B - 128) * a), 0, 255);
+
+            return lhs.AsInt;
+        }
 
         public static int Replace(int baseColor, int overlayColor) => overlayColor;
 

@@ -671,6 +671,13 @@ public abstract class RecipeBase : IRecipeBase, IConcreteCloneable<RecipeBase>
             case EnumRecipeMatchType.AdvancedWildcard:
                 ingredient.FillPlaceHolder(variantCode, variantValue);
                 ingredient.MatchingType = IRecipeIngredient.GetMatchType(ingredient.Code.ToString(), false);
+                var attributeWildcards = ingredient.RecipeAttributes?["attributeWildcards"].AsArray<string>();
+                if (attributeWildcards != null)
+                {
+                    attributeWildcards = attributeWildcards.Remove(variantCode);
+                    ingredient.RecipeAttributes?["attributeWildcards"].Token = JToken.FromObject(attributeWildcards);
+                    if (attributeWildcards.Length > 0) ingredient.MatchingType = EnumRecipeMatchType.AdvancedWildcard;
+                }
                 break;
             case EnumRecipeMatchType.Exact:
             case EnumRecipeMatchType.Wildcard:
@@ -683,6 +690,7 @@ public abstract class RecipeBase : IRecipeBase, IConcreteCloneable<RecipeBase>
         if (ingredient.ReturnedStack?.Code != null)
         {
             ingredient.ReturnedStack.Code.Path = ingredient.ReturnedStack.Code.Path.Replace("{" + variantCode + "}", variantValue);
+            ingredient.ReturnedStack.Attributes?.FillPlaceHolder(variantCode, variantValue);
         }
     }
 
@@ -995,10 +1003,10 @@ public abstract class RecipeBase : IRecipeBase, IConcreteCloneable<RecipeBase>
 
     protected virtual IEnumerable<IRecipeBase> GenerateRecipesForTagOnlyIngredients(IWorldAccessor world, IRecipeBase recipe)
     {
-        var concreteIngredientsMap = new Dictionary<string, List<IRecipeIngredient>>();
+        var concreteIngredientsMap = new Dictionary<string, IReadOnlyList<CollectibleObject>>();
         foreach (IRecipeIngredient ingredient in recipe.RecipeIngredients.Where(ingredient => ingredient.MatchingType == EnumRecipeMatchType.TagsOnly))
         {
-            var concreteIngredients = FindConcreteIngredientsForTagOnlyIngredient(world, ingredient).ToList();
+            var concreteIngredients = CollectiblePreSearchResultsCache.GetOrCreate(world, ingredient.Tags);
             concreteIngredientsMap.Add(ingredient.Id, concreteIngredients);
         }
 
@@ -1023,7 +1031,7 @@ public abstract class RecipeBase : IRecipeBase, IConcreteCloneable<RecipeBase>
         world.Logger.VerboseDebug("Generating permutations for  {0} with {1} virtual ingredients into {2} concrete recipes...", recipe.Name, concreteIngredientsMap.Count, totalCombinations);
         return GeneratePermutations(recipe, concreteIngredientsMap);
 
-        static IEnumerable<IRecipeBase> GeneratePermutations(IRecipeBase recipe, Dictionary<string, List<IRecipeIngredient>> concreteIngredientsMap)
+        static IEnumerable<IRecipeBase> GeneratePermutations(IRecipeBase recipe, Dictionary<string, IReadOnlyList<CollectibleObject>> concreteIngredientsMap)
         {
             bool hadTagIngredient = false;
             foreach (IRecipeIngredient tagIngredient in recipe.RecipeIngredients.Where(ingredient => ingredient.MatchingType == EnumRecipeMatchType.TagsOnly))
@@ -1031,11 +1039,11 @@ public abstract class RecipeBase : IRecipeBase, IConcreteCloneable<RecipeBase>
                 hadTagIngredient = true;
 
                 var replacements = concreteIngredientsMap[tagIngredient.Id];
-                foreach (IRecipeIngredient concreteIngredient in replacements)
+                foreach (CollectibleObject concreteCollectible in replacements)
                 {
                     // Replace the tag only ingred with a concrete version. This will happen repeatedly.
-                    tagIngredient.Code = concreteIngredient.Code;
-                    tagIngredient.Type = concreteIngredient.Type;
+                    tagIngredient.Code = concreteCollectible.Code;
+                    tagIngredient.Type = concreteCollectible.ItemClass;
                     tagIngredient.MatchingType = EnumRecipeMatchType.Exact;
 
                     // Clone the recipe with this ingredient replaced by a concrete one:
@@ -1056,18 +1064,5 @@ public abstract class RecipeBase : IRecipeBase, IConcreteCloneable<RecipeBase>
             }
         }
 
-        static IEnumerable<IRecipeIngredient> FindConcreteIngredientsForTagOnlyIngredient(IWorldAccessor world, IRecipeIngredient ingredientSpecification)
-        {
-            return world.Items
-                .Where(collectible => collectible?.Code != null)
-                .Where(collectible => ingredientSpecification.Tags.Matches(collectible.Tags))
-                .Select(collectible =>
-                {
-                    IRecipeIngredient newIngredient = (IRecipeIngredient)ingredientSpecification.Clone();
-                    newIngredient.Code = collectible.Code;
-                    newIngredient.Type = collectible.ItemClass;
-                    return newIngredient;
-                });
-        }
     }
 }

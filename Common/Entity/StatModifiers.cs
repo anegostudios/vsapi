@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Vintagestory.API.Config;
 
@@ -26,6 +27,26 @@ namespace Vintagestory.API.Common
         /// When item broken only positive values applied
         /// </summary>
         public Dictionary<string, float>? negativeEffectStats = null;
+
+        public static string PositiveEffectColor { get; set; } = "#74BD62";
+        public static string NegavtiveEffectColor { get; set; } = "#D16666";
+
+        public virtual bool ContainsNonZeroStats()
+        {
+            bool hardCodedStatsPresent =
+                rangedWeaponsSpeed != 0 ||
+                rangedWeaponsAcc != 0 ||
+                walkSpeed != 0 ||
+                healingeffectivness != 0 ||
+                hungerrate != 0 ||
+                !canEat;
+
+            bool generalStatsPresent = generalStats?.Any(entry => entry.Value != 0) ?? false;
+            bool positiveEffectStatsPresent = positiveEffectStats?.Any(entry => entry.Value != 0) ?? false;
+            bool negativeEffectStatsPresent = negativeEffectStats?.Any(entry => entry.Value != 0) ?? false;
+
+            return hardCodedStatsPresent || generalStatsPresent || positiveEffectStatsPresent || negativeEffectStatsPresent;
+        }
 
         public virtual void AddFrom(StatModifiers other, bool broken = false, float multiplier = 1, float walkSpeedDebufMultiplier = 1)
         {
@@ -163,31 +184,31 @@ namespace Vintagestory.API.Common
             }
         }
 
-        public virtual void GetDescription(StringBuilder description, bool broken = false)
+        public virtual void GetDescription(StringBuilder description, bool broken = false, string? indentation = null)
         {
             if (healingeffectivness != 0)
             {
-                description.AppendLine(GetStatDescription("healingeffectivness", healingeffectivness));
+                description.AppendLine(GetStatDescription("healingeffectivness", healingeffectivness, indentation));
             }
 
             if (hungerrate != 0)
             {
-                description.AppendLine(GetStatDescription("hungerrate", hungerrate));
+                description.AppendLine(GetStatDescription("hungerrate", hungerrate, indentation));
             }
 
             if (rangedWeaponsAcc != 0)
             {
-                description.AppendLine(GetStatDescription("rangedWeaponsAcc", rangedWeaponsAcc));
+                description.AppendLine(GetStatDescription("rangedWeaponsAcc", rangedWeaponsAcc, indentation));
             }
 
             if (rangedWeaponsSpeed != 0)
             {
-                description.AppendLine(GetStatDescription("rangedWeaponsSpeed", rangedWeaponsSpeed));
+                description.AppendLine(GetStatDescription("rangedWeaponsSpeed", rangedWeaponsSpeed, indentation));
             }
 
             if (walkSpeed != 0)
             {
-                description.AppendLine(GetStatDescription("walkSpeed", walkSpeed));
+                description.AppendLine(GetStatDescription("walkSpeed", walkSpeed, indentation));
             }
 
             if (positiveEffectStats != null)
@@ -196,7 +217,7 @@ namespace Vintagestory.API.Common
                 {
                     if ((broken && value <= 0) || value == 0) continue; 
 
-                    description.AppendLine(GetStatDescription(category, value));
+                    description.AppendLine(GetStatDescription(category, value, indentation));
                 }
             }
 
@@ -206,7 +227,7 @@ namespace Vintagestory.API.Common
                 {
                     if ((broken && value >= 0) || value == 0) continue;
 
-                    description.AppendLine(GetStatDescription(category, value));
+                    description.AppendLine(GetStatDescription(category, value, indentation));
                 }
             }
 
@@ -216,7 +237,7 @@ namespace Vintagestory.API.Common
                 {
                     if (value == 0) continue;
 
-                    description.AppendLine(GetStatDescription(category, value));
+                    description.AppendLine(GetStatDescription(category, value, indentation));
                 }
             }
         }
@@ -229,11 +250,13 @@ namespace Vintagestory.API.Common
         /// <param name="entityStatCategory"></param>
         /// <param name="value"></param>
         /// <returns></returns>
-        public static string GetStatDescription(string entityStatCategory, float value)
+        public static string GetStatDescription(string entityStatCategory, float value, string? indentation = null)
         {
             string valueSign = value > 0 ? "+" : "-";
             string inverseValueSign = value < 0 ? "+" : "-";
-            return Lang.Get($"wearable-stat-description-{entityStatCategory}", Math.Abs(value), valueSign, inverseValueSign);
+            string color = value > 0 ? PositiveEffectColor : NegavtiveEffectColor;  
+            string inverseColor = value < 0 ? PositiveEffectColor : NegavtiveEffectColor;
+            return indentation + Lang.Get($"wearable-stat-description-{entityStatCategory}", Math.Abs(value), valueSign, inverseValueSign, color, inverseColor);
         }
 
         protected static void AggregateStatsFrom(Dictionary<string, float>? statValues, Dictionary<string, float> aggregatedValues, string code)

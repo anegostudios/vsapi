@@ -737,8 +737,8 @@ Interface IMiniDimension
 
   <a id="Vintagestory_API_Common_IMiniDimension_GetRenderTransformMatrix_" data-uid="Vintagestory.API.Common.IMiniDimension.GetRenderTransformMatrix*"></a>
 
-  <h3 id="Vintagestory_API_Common_IMiniDimension_GetRenderTransformMatrix_System_Single___Vintagestory_API_MathTools_Vec3d_" data-uid="Vintagestory.API.Common.IMiniDimension.GetRenderTransformMatrix(System.Single[],Vintagestory.API.MathTools.Vec3d)">
-  GetRenderTransformMatrix(float[], Vec3d)
+  <h3 id="Vintagestory_API_Common_IMiniDimension_GetRenderTransformMatrix_System_Single___Vintagestory_API_MathTools_Vec3d_Vintagestory_API_Common_IWorldAccessor_" data-uid="Vintagestory.API.Common.IMiniDimension.GetRenderTransformMatrix(System.Single[],Vintagestory.API.MathTools.Vec3d,Vintagestory.API.Common.IWorldAccessor)">
+  GetRenderTransformMatrix(float[], Vec3d, IWorldAccessor)
   
   </h3>
 
@@ -746,7 +746,7 @@ Interface IMiniDimension
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">float[] GetRenderTransformMatrix(float[] currentModelViewMatrix, Vec3d playerPos)</code></pre>
+    <pre><code class="lang-csharp hljs">float[] GetRenderTransformMatrix(float[] currentModelViewMatrix, Vec3d playerPos, IWorldAccessor world)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -754,6 +754,8 @@ Interface IMiniDimension
     <dt><code>currentModelViewMatrix</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a>[]</dt>
     <dd></dd>
     <dt><code>playerPos</code> <a class="xref" href="Vintagestory.API.MathTools.Vec3d.html">Vec3d</a></dt>
+    <dd></dd>
+    <dt><code>world</code> <a class="xref" href="Vintagestory.API.Common.IWorldAccessor.html">IWorldAccessor</a></dt>
     <dd></dd>
   </dl>
 

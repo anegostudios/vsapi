@@ -102,7 +102,7 @@ Class ProtectionModifiers
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class ProtectionModifiers</code></pre>
+    <pre><code class="lang-csharp hljs">public class ProtectionModifiers : IProtectionModifiers</code></pre>
   </div>
 
 
@@ -116,6 +116,12 @@ Class ProtectionModifiers
     </dd>
   </dl>
 
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="Vintagestory.API.Common.IProtectionModifiers.html">IProtectionModifiers</a></div>
+    </dd>
+  </dl>
 
 
   <dl class="typelist inheritedMembers">
@@ -184,6 +190,37 @@ Class ProtectionModifiers
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a>&gt;&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_ProtectionModifiers_DamageTypesPerLine_" data-uid="Vintagestory.API.Common.ProtectionModifiers.DamageTypesPerLine*"></a>
+
+  <h3 id="Vintagestory_API_Common_ProtectionModifiers_DamageTypesPerLine" data-uid="Vintagestory.API.Common.ProtectionModifiers.DamageTypesPerLine">
+  DamageTypesPerLine
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static int DamageTypesPerLine { get; set; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
     <dd></dd>
   </dl>
 
@@ -440,8 +477,8 @@ Class ProtectionModifiers
 
   <a id="Vintagestory_API_Common_ProtectionModifiers_GetDescription_" data-uid="Vintagestory.API.Common.ProtectionModifiers.GetDescription*"></a>
 
-  <h3 id="Vintagestory_API_Common_ProtectionModifiers_GetDescription_System_Text_StringBuilder_Vintagestory_API_Common_ICoreAPI_System_Boolean_System_Boolean_" data-uid="Vintagestory.API.Common.ProtectionModifiers.GetDescription(System.Text.StringBuilder,Vintagestory.API.Common.ICoreAPI,System.Boolean,System.Boolean)">
-  GetDescription(StringBuilder, ICoreAPI, bool, bool)
+  <h3 id="Vintagestory_API_Common_ProtectionModifiers_GetDescription_System_Text_StringBuilder_Vintagestory_API_Common_ICoreAPI_System_Boolean_System_Boolean_System_String_" data-uid="Vintagestory.API.Common.ProtectionModifiers.GetDescription(System.Text.StringBuilder,Vintagestory.API.Common.ICoreAPI,System.Boolean,System.Boolean,System.String)">
+  GetDescription(StringBuilder, ICoreAPI, bool, bool, string?)
   
   </h3>
 
@@ -449,7 +486,7 @@ Class ProtectionModifiers
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public virtual void GetDescription(StringBuilder description, ICoreAPI api, bool broken = false, bool header = true)</code></pre>
+    <pre><code class="lang-csharp hljs">public virtual void GetDescription(StringBuilder description, ICoreAPI api, bool broken = false, bool header = true, string? indentation = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -461,6 +498,8 @@ Class ProtectionModifiers
     <dt><code>broken</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
     <dd></dd>
     <dt><code>header</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+    <dt><code>indentation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd></dd>
   </dl>
 

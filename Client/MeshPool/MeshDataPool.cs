@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 
@@ -30,8 +31,8 @@ namespace Vintagestory.API.Client
         internal MeshRef modelRef;
         internal int poolId;
 
-        // Sorted by position in the vertex and index buffers Needed to squeeze meshes into gaps
-        // and to compute fragmentation Culling does NOT use this any more, it reads the slot arrays in cullData
+        // Sorted by position in the vertex and index buffers so meshes can be placed in gaps
+        // Culling does NOT use this any more, it reads the slot arrays in cullData
         internal List<ModelDataPoolLocation> poolLocations = [];
 
         // Culling data and flags for each part (Hide, LodLevel, FrustumVisible, CullVisible), one slot per part
@@ -234,8 +235,6 @@ namespace Vintagestory.API.Client
 
             ModelDataPoolLocation location = InsertAt(capi, modeldata, modelOrigin, frustumCullSphere, indicesPosition, verticesPosition, -1);
 
-            indicesPosition += modeldata.IndicesCount;
-            verticesPosition += modeldata.VerticesCount;
 #if DEBUG
             // With SSBOs vertices must land on a 4 vertex boundary (the buffer address must be a multiple of 16 bytes)
             if (verticesPosition % 4 != 0 && capi.Render.UseSSBOs)
@@ -310,10 +309,19 @@ namespace Vintagestory.API.Client
             };
 
             // Keep the list sorted by buffer position
-            if (listPosition == -1) poolLocations.Add(poolLocation);
-            else poolLocations.Insert(listPosition, poolLocation);
+            if (listPosition == -1)
+            {
+                poolLocations.Add(poolLocation);
+                indicesPosition = poolLocation.IndicesEnd;
+                verticesPosition = poolLocation.VerticesEnd;
+            }
+            else
+            {
+                poolLocations.Insert(listPosition, poolLocation);
+            }
 
-            CalcFragmentation();
+            UsedVertices += poolLocation.VerticesEnd - poolLocation.VerticesStart;
+            UpdateFragmentation();
 
             return poolLocation;
         }
@@ -353,7 +361,8 @@ namespace Vintagestory.API.Client
                 verticesPosition = poolLocations[^1].VerticesEnd;
             }
 
-            CalcFragmentation();
+            UsedVertices -= location.VerticesEnd - location.VerticesStart;
+            UpdateFragmentation();
         }
 
         /// <summary>
@@ -405,31 +414,12 @@ namespace Vintagestory.API.Client
             capi.Render.DeleteMesh(modelRef);
         }
 
-        /// <summary>
-        /// Computes fragmentation: the share of the used vertex buffer taken up by holes between meshes
-        /// The more holes there are, the more worthwhile it is to insert new meshes into the gaps
-        /// </summary>
-        public void CalcFragmentation()
+        private void UpdateFragmentation()
         {
-            int curPos = 0;
-            int unusedVertices = 0;
-            UsedVertices = 0;
+            Debug.Assert(UsedVertices >= 0 && UsedVertices <= verticesPosition);
+            Debug.Assert(verticesPosition == (poolLocations.Count == 0 ? 0 : poolLocations[^1].VerticesEnd));
 
-            if (verticesPosition == 0)
-            {
-                CurrentFragmentation = 0;
-                return;
-            }
-
-            foreach (ModelDataPoolLocation location in poolLocations)
-            {
-                // How many vertices are used and how much space was skipped before this part
-                UsedVertices += location.VerticesEnd - location.VerticesStart;
-                unusedVertices += Math.Max(0, location.VerticesStart - curPos);
-                curPos = location.VerticesEnd;
-            }
-
-            CurrentFragmentation = (float)unusedVertices / verticesPosition;
+            CurrentFragmentation = verticesPosition == 0 ? 0 : (float)(verticesPosition - UsedVertices) / verticesPosition;
         }
 
         /// <summary>

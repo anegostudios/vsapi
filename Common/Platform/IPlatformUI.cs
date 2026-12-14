@@ -3,7 +3,7 @@ using OpenTK.Windowing.Desktop;
 using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
 
-#nullable disable
+#nullable disable annotations
 
 namespace Vintagestory.API.Common
 {
@@ -47,5 +47,9 @@ namespace Vintagestory.API.Common
         string GetCpuInfo();
 
         void FocusWindow();
+
+        #nullable enable annotations
+        void OpenWithDefaultWebBrowser(string url);
+        void OpenWithDefaultSchemaHandler(string uri);
     }
 }

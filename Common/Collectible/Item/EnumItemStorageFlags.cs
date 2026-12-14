@@ -95,5 +95,9 @@ namespace Vintagestory.API.Common
         /// Custom storage flag for mods
         /// </summary>
         Custom10 = 1048576,
+        /// <summary>
+        /// The item can be placed in a slot related to herbalism
+        /// </summary>
+        Herbalism = 2097152,
     }
 }

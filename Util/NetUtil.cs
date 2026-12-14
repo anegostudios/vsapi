@@ -1,9 +1,9 @@
 using System;
-using System.Diagnostics;
 using System.Net;
+using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 
-#nullable disable
+#nullable disable annotations
 
 namespace Vintagestory.API.Util
 {
@@ -11,52 +11,16 @@ namespace Vintagestory.API.Util
         public string Hostname;
         public int? Port;
         public string Password;
-
-
     }
 
     public static class NetUtil
     {
-        public static void OpenUrlInBrowser(string url)
-        {
-            try
-            {
-                switch (RuntimeEnv.OS)
-                {
-                    case OS.Windows:
-                        Process.Start("start \"" + url + "\"");
-                        break;
-                    case OS.Linux:
-                        url = $"\"{url}\"";
-                        Process.Start("xdg-open", url);
-                        break;
-                    case OS.Mac:
-                        url = $"\"{url}\"";
-                        Process.Start("open", url);
-                        break;
-                }
-            }
-            catch
-            {
-                // hack because of this: https://github.com/dotnet/corefx/issues/10361
-                if (RuntimeEnv.OS == OS.Windows)
-                {
-                    url = url.Replace("&", "^&");
-                    if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-                    {
-                        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                    }
-                    else
-                    {
-                        Process.Start("explorer.exe", url);
-                    }
-                }
-                else
-                {
-                    throw;
-                }
-            }
-        }
+        #nullable enable annotations
+        internal static IXPlatformInterface? platform;
+
+        [Obsolete("use IXPlatformInterface.OpenWithDefaultBrowser(url) or OpenWithDefaultSchemaHandler(uri)", true)]
+        public static void OpenUrlInBrowser(string url) => platform?.OpenWithDefaultWebBrowser(url);
+        #nullable restore annotations
 
         public static bool IsPrivateIp(string ip)
         {

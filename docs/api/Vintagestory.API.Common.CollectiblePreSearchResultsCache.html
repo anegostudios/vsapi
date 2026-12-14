@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class CollectiblePreSearchResultsCache | VintageStory API ">
       
-      <meta name="description" content="Caches results of wildcard pre search among collectibles. Use it to get list of collectibles before applying wildcard search, to reduce number of wildcard evaluations on collectibles codes. Open in GitHub">
+      <meta name="description" content="Caches collectible searches during recipe loading Open in GitHub">
       <link rel="icon" href="../images/gameicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -97,8 +97,7 @@ Class CollectiblePreSearchResultsCache
   <dl><dt>Assembly</dt><dd>VintagestoryAPI.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Caches results of wildcard pre search among collectibles.
-Use it to get list of collectibles before applying wildcard search, to reduce number of wildcard evaluations on collectibles codes. <a href=https://github.com/anegostudios/vsapi/blob/master///Common/Crafting/CollectiblePreSearchResultsCache.cs>Open in GitHub</a></p>
+  <div class="markdown summary"><p>Caches collectible searches during recipe loading <a href=https://github.com/anegostudios/vsapi/blob/master///Common/Crafting/CollectiblePreSearchResultsCache.cs>Open in GitHub</a></p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -214,6 +213,44 @@ Use it to get list of collectibles before applying wildcard search, to reduce nu
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Vintagestory.API.Common.CollectibleObject.html">CollectibleObject</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Common_CollectiblePreSearchResultsCache_GetOrCreate_" data-uid="Vintagestory.API.Common.CollectiblePreSearchResultsCache.GetOrCreate*"></a>
+
+  <h3 id="Vintagestory_API_Common_CollectiblePreSearchResultsCache_GetOrCreate_Vintagestory_API_Common_IWorldAccessor_Vintagestory_API_Datastructures_ComplexTagCondition_Vintagestory_API_Datastructures_TagSet__" data-uid="Vintagestory.API.Common.CollectiblePreSearchResultsCache.GetOrCreate(Vintagestory.API.Common.IWorldAccessor,Vintagestory.API.Datastructures.ComplexTagCondition{Vintagestory.API.Datastructures.TagSet})">
+  GetOrCreate(IWorldAccessor, ComplexTagCondition&lt;TagSet&gt;)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;CollectibleObject&gt; GetOrCreate(IWorldAccessor world, ComplexTagCondition&lt;TagSet&gt; tags)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>world</code> <a class="xref" href="Vintagestory.API.Common.IWorldAccessor.html">IWorldAccessor</a></dt>
+    <dd></dd>
+    <dt><code>tags</code> <a class="xref" href="Vintagestory.API.Datastructures.ComplexTagCondition-1.html">ComplexTagCondition</a>&lt;<a class="xref" href="Vintagestory.API.Datastructures.TagSet.html">TagSet</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Vintagestory.API.Common.CollectibleObject.html">CollectibleObject</a>&gt;</dt>
     <dd></dd>
   </dl>
 

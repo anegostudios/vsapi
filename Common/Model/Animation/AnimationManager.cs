@@ -103,6 +103,12 @@ namespace Vintagestory.API.Common
         {
             if (copyOverAnims != null && animator != null)
             {
+                if (animator is AnimatorBase animatorBase)
+                {
+                    animatorBase.RestoreAnimationStates(copyOverAnims);
+                    return;
+                }
+
                 for (int i = 0; i < copyOverAnims.Length; i++)
                 {
                     var sourceAnim = copyOverAnims[i];

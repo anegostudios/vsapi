@@ -19,12 +19,14 @@ public static class AssetRegistry
         collections.Clear();
     }
 
-    public static AssetCollection<TAssetInterface> RegisterCollection<TAssetInterface>()
+    /// <summary>
+    /// Ensures the collection of type <typeparamref name="TAssetInterface"/> is registered and returns it.
+    /// </summary>
+    public static AssetCollection<TAssetInterface> Collection<TAssetInterface>()
         where TAssetInterface : IBuildableAsset<IAssetInstance>
     {
         if (collections.TryGetValue(typeof(TAssetInterface), out var existing))
         {
-            Logger?.Warning($"Attempting to register duplicate asset collection for type '{typeof(TAssetInterface).Name}'.");
             return (AssetCollection<TAssetInterface>)existing;
         }
 
@@ -33,21 +35,7 @@ public static class AssetRegistry
         return collection;
     }
 
-    public static AssetCollection<TDefinition> Collection<TDefinition>()
-        where TDefinition : IBuildableAsset<IAssetInstance>
-    {
-        var definitionType = typeof(TDefinition);
-        if (!collections.TryGetValue(definitionType, out var existing))
-        {
-            Logger?.Warning($"Attempting to access nonexistent asset collection for type '{definitionType.Name}'.");
-            return null;
-        }
-
-        return (AssetCollection<TDefinition>)existing;
-    }
-
     public static bool TryGetCollectionFor(Type assetInterface, out IAssetCollection collection) => collections.TryGetValue(assetInterface, out collection);
-    public static bool TryGetCollectionFor<TDefinition>(out IAssetCollection collection) => collections.TryGetValue(typeof(TDefinition), out collection);
 
     public static bool TryGetPolymorphicElementsFor(Type assetInterface, out IReadOnlyList<Type> elementTypes)
     {
@@ -78,19 +66,11 @@ public static class AssetRegistry
             {
                 var generator = new AssetSchemaGenerator(interfaceType, variantType);
                 var schema = generator.Generate();
-                var fileName = $"{interfaceType.Name}.{variantType.Name}.schema.json";
-                result[fileName] = schema;
+                var name = $"{interfaceType.Name}.{variantType.Name}";
+                result[name] = schema;
             }
         }
 
         return result;
-    }
-
-    public static void WriteJsonSchemasToDisk(string path)
-    {
-        var schemas = BuildJsonSchemas();
-        Directory.CreateDirectory(path);
-        foreach (var (fileName, schema) in schemas)
-            File.WriteAllText(Path.Combine(path, fileName), schema.ToString(Formatting.Indented));
     }
 }

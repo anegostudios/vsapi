@@ -765,12 +765,12 @@ Interface IGuiAPI
   
   </h3>
 
-  <div class="markdown level1 summary"><p>Opens up a confirm dialog asking the player if he wants to open an external link</p>
-</div>
+  <div class="markdown level1 summary"></div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">void OpenLink(string href)</code></pre>
+    <pre><code class="lang-csharp hljs">[Obsolete(&quot;Prefer PromptOpenWithDefaultWebBrowser or PromptOpenWithDefaultSchemaHandler&quot;)]
+void OpenLink(string href)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -886,6 +886,71 @@ Interface IGuiAPI
     <dt><code>sound</code> <a class="xref" href="Vintagestory.API.Common.SoundAttributes.html">SoundAttributes</a></dt>
     <dd><p>Provides the name and type of the sound and how (if at all) pitch and volume should be randomized</p>
 </dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Client_IGuiAPI_PromptOpenWithDefaultSchemaHandler_" data-uid="Vintagestory.API.Client.IGuiAPI.PromptOpenWithDefaultSchemaHandler*"></a>
+
+  <h3 id="Vintagestory_API_Client_IGuiAPI_PromptOpenWithDefaultSchemaHandler_System_String_" data-uid="Vintagestory.API.Client.IGuiAPI.PromptOpenWithDefaultSchemaHandler(System.String)">
+  PromptOpenWithDefaultSchemaHandler(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opens up a confirm dialog asking the player if he wants to open an external link with the system default handler for its schema.<br>
+If you pass a local path to this it will open the file with the application associated with the file type on the current computer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void PromptOpenWithDefaultSchemaHandler(string uri)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>uri</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Vintagestory_API_Client_IGuiAPI_PromptOpenWithDefaultWebBrowser_" data-uid="Vintagestory.API.Client.IGuiAPI.PromptOpenWithDefaultWebBrowser*"></a>
+
+  <h3 id="Vintagestory_API_Client_IGuiAPI_PromptOpenWithDefaultWebBrowser_System_String_" data-uid="Vintagestory.API.Client.IGuiAPI.PromptOpenWithDefaultWebBrowser(System.String)">
+  PromptOpenWithDefaultWebBrowser(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Opens up a confirm dialog asking the player if he wants to open an external link in the system default web browser.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void PromptOpenWithDefaultWebBrowser(string uri)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>uri</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
   </dl>
 
 

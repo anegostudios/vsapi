@@ -590,7 +590,7 @@ namespace Vintagestory.API.Common
             {
                 if (Api.Side == EnumAppSide.Client)
                 {
-                    long timeNow = Environment.TickCount;
+                    long timeNow = Environment.TickCount64;
                     if (timeNow > lastInsideSoundTimeFinishTorso)
                     {
                         float volume = controls.Sneak ? 0.25f : 1f;
@@ -605,7 +605,7 @@ namespace Vintagestory.API.Common
             {
                 if (Api.Side == EnumAppSide.Client)
                 {
-                    long timeNow = Environment.TickCount;
+                    long timeNow = Environment.TickCount64;
                     if (timeNow > lastInsideSoundTimeFinishLegs)
                     {
                         float volume = controls.Sneak ? 0.35f : 1f;
@@ -721,18 +721,6 @@ namespace Vintagestory.API.Common
             }
         }
 
-        public override void OnAsyncParticleTick(float dt, IAsyncParticleManager manager)
-        {
-            base.OnAsyncParticleTick(dt, manager);
-
-            bool isSelf = (Api as ICoreClientAPI).World.Player.Entity.EntityId == EntityId;
-            EntityPos herepos = Pos;
-            bool moving = herepos.Motion.LengthSq() > 0.00001 && !servercontrols.NoClip;
-            if ((FeetInLiquid || Swimming) && moving && Properties.Habitat != EnumHabitat.Underwater)
-            {
-                SpawnFloatingSediment(manager);
-            }
-        }
 
 
         Cuboidf tmpCollBox = new Cuboidf();
@@ -808,8 +796,8 @@ namespace Vintagestory.API.Common
         float hitShakeMultiplier = 1f;
         public int HitFreezeRequestMs;
         float? hitFreezeRemainingMs;
-        RunningAnimation hitFreezeTpAnimation;
-        RunningAnimation hitFreezeFpAnimation;
+        string hitFreezeTpAnimationCode;
+        string hitFreezeFpAnimationCode;
         const float heldTpHitComboPitchThreshold = 12 * GameMath.DEG2RAD;
         const int heldTpHitComboResetDelay = 500;
         int heldTpHitComboIndex;
@@ -1589,8 +1577,9 @@ namespace Vintagestory.API.Common
             base.Revive();
 
             LastReviveTotalHours = Api.World.Calendar.TotalHours;
+            IsPerformingMeleeAttack = false;
 
-            (Api as ICoreServerAPI).Network.SendEntityPacket(Api.World.PlayerByUid(PlayerUID) as IServerPlayer, this.EntityId, (int)EntityServerPacketId.Revive);
+            (Api as ICoreServerAPI)?.Network.SendEntityPacket(Api.World.PlayerByUid(PlayerUID) as IServerPlayer, this.EntityId, (int)EntityServerPacketId.Revive);
         }
 
 
@@ -1771,12 +1760,15 @@ namespace Vintagestory.API.Common
         {
             if (animation == null || durationMs <= 0 || hitFreezeRemainingMs != null) return;
 
-            hitFreezeTpAnimation = TpAnimManager.GetAnimationState(animation);
-            hitFreezeFpAnimation = World.Side == EnumAppSide.Client ? SelfFpAnimManager.GetAnimationState(animation) : null;
+            var tpAnimation = TpAnimManager.GetAnimationState(animation);
+            var fpAnimation = World.Side == EnumAppSide.Client ? SelfFpAnimManager.GetAnimationState(animation) : null;
+
+            hitFreezeTpAnimationCode = tpAnimation?.Animation.Code;
+            hitFreezeFpAnimationCode = fpAnimation?.Animation.Code;
             hitFreezeRemainingMs = durationMs;
 
-            if (hitFreezeTpAnimation != null) hitFreezeTpAnimation.TimeScale = 0;
-            if (hitFreezeFpAnimation != null) hitFreezeFpAnimation.TimeScale = 0;
+            tpAnimation?.TimeScale = 0;
+            fpAnimation?.TimeScale = 0;
         }
 
         public void FinishHitFreeze()
@@ -1784,9 +1776,14 @@ namespace Vintagestory.API.Common
             if (hitFreezeRemainingMs == null) return;
 
             hitFreezeRemainingMs = null;
-            if (hitFreezeTpAnimation != null) hitFreezeTpAnimation.TimeScale = 1f;
-            if (hitFreezeFpAnimation != null) hitFreezeFpAnimation.TimeScale = 1f;
-            hitFreezeTpAnimation = hitFreezeFpAnimation = null;
+
+            var tpAnimation = TpAnimManager.Animator?.GetAnimationState(hitFreezeTpAnimationCode);
+            var fpAnimation = SelfFpAnimManager.Animator?.GetAnimationState(hitFreezeFpAnimationCode);
+
+            tpAnimation?.TimeScale = 1f;
+            fpAnimation?.TimeScale = 1f;
+
+            hitFreezeTpAnimationCode = hitFreezeFpAnimationCode = null;
         }
 
         public override void DidAttack(DamageSource source, EntityAgent targetEntity)

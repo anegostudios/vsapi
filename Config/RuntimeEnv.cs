@@ -122,7 +122,7 @@ namespace Vintagestory.API.Config
         /// <summary>
         /// Whether we are in a dev environment or not
         /// </summary>
-        public static readonly bool IsDevEnvironment = !Directory.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets"));
+        public static readonly bool IsDevEnvironment = Directory.Exists(Path.GetFullPath(Path.Join(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "assets")));
 
 
         public static string GetLocalIpAddress()

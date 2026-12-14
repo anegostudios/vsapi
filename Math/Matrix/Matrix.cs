@@ -112,6 +112,12 @@ namespace Vintagestory.API.Client
             return this;
         }
 
+        public Matrixf RotateDeg(FastVec3f degrees)
+        {
+            Mat4f.RotateByXYZ(Values, degrees.X * GameMath.DEG2RAD, degrees.Y * GameMath.DEG2RAD, degrees.Z * GameMath.DEG2RAD);
+            return this;
+        }
+
 
         public Matrixf Rotate(Vec3f radians)
         {

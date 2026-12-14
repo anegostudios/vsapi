@@ -543,7 +543,7 @@ namespace Vintagestory.API.Client
 
         public void SetNewText(string vtmlCode, CairoFont baseFont, Action<LinkTextComponent> didClickLink = null)
         {
-            SetNewTextWithoutRecompose(vtmlCode, baseFont, didClickLink, true);
+            SetNewTextWithoutRecompose(vtmlCode, baseFont, didClickLink);
             RecomposeText();
         }
 

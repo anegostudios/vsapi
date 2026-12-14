@@ -350,7 +350,8 @@ namespace Vintagestory.API.Common
                 anyElementAdded = true;
             }
 
-            if (!anyElementAdded) return false;
+                                    // Merge animations and textures only in the root call of this method
+            if (!anyElementAdded || parentElem != null) return anyElementAdded;
 
 
             if (childShape.Animations != null && Animations != null)
@@ -1008,21 +1009,21 @@ namespace Vintagestory.API.Common
             }
         }
 
-        private void ResolveReferences(ILogger errorLogger, string shapeName, Dictionary<string, ShapeElement> elementsByName, AnimationKeyFrame kf, string[] disableElements)
+        private void ResolveReferences(ILogger errorLogger, string shapeName, Dictionary<string, ShapeElement> elementsByName, AnimationKeyFrame keyFrame, string[] disableElements)
         {
-            if (kf?.Elements == null) return;
+            if (keyFrame?.Elements == null) return;
 
-            foreach (var val in kf.Elements)
+            foreach ((string elementName, AnimationKeyFrameElement keyFrameElement) in keyFrame.Elements)
             {
-                if (elementsByName.TryGetValue(val.Key, out ShapeElement elem))
+                if (elementsByName.TryGetValue(elementName, out ShapeElement shapeElement))
                 {
-                    val.Value.ForElement = elem;
+                    keyFrameElement.ForElement = shapeElement;
                 }
-                else if(disableElements != null && !disableElements.Contains(val.Key))
+                else if (disableElements != null && !disableElements.Any(disabledElement => MatchElementWithoutPrefix(disabledElement, elementName)))
                 {
-                    errorLogger.Warning("Shape {0} has a key frame element for which the referencing shape element {1} cannot be found.", shapeName, val.Key);
+                    errorLogger.Warning($"Shape {shapeName} has a key frame element for which the referencing shape element '{elementName}' cannot be found.");
 
-                    val.Value.ForElement = new ShapeElement();
+                    keyFrameElement.ForElement = new ShapeElement();
                 }
             }
         }

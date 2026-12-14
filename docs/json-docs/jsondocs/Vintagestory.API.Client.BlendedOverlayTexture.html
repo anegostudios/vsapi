@@ -144,7 +144,7 @@ public class BlendedOverlayTexture</code></pre>
 
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">[DocumentAsJson(&quot;Required&quot;, &quot;&quot;, false)]
-public AssetLocation Base</code></pre>
+public required AssetLocation Base</code></pre>
   </div>
 
 
@@ -171,6 +171,7 @@ public AssetLocation Base</code></pre>
   </h3>
 
   <div class="markdown level1 summary"><!---->
+<p>For making the texture more transparent</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -185,42 +186,6 @@ public int Alpha</code></pre>
   <h4 class="section">Field Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-  <h3 id="Vintagestory_API_Client_BlendedOverlayTexture_AppliedTo" data-uid="Vintagestory.API.Client.BlendedOverlayTexture.AppliedTo">
-  AppliedTo (Optional) (Default: 0)
-  
-  </h3>
-
-  <div class="markdown level1 summary"><!---->
-<p>Index of overlay this overlay will be applied to.<br>
-Value of '0' targets base texture.<br>
-Cannot be equal or higher than index of overlay it is specified in.<br>
-Cannot target overlays with indexes '16' or higher.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">[DocumentAsJson(&quot;Optional&quot;, &quot;0&quot;, false)]
-public byte AppliedTo</code></pre>
-  </div>
-
-
-
-
-  <h4 class="section">Field Value</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a></dt>
     <dd></dd>
   </dl>
 
@@ -254,6 +219,40 @@ public EnumColorBlendMode BlendMode</code></pre>
   <h4 class="section">Field Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Vintagestory.API.MathTools.EnumColorBlendMode.html">EnumColorBlendMode</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <h3 id="Vintagestory_API_Client_BlendedOverlayTexture_Layers" data-uid="Vintagestory.API.Client.BlendedOverlayTexture.Layers">
+  Layers (Optional) (Default: None)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><!---->
+<p>Overlays to be applied to this overlay, before this overlay is itself applied.
+Essentially it makes this into a layer group instead of a single layer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[DocumentAsJson(&quot;Optional&quot;, &quot;None&quot;, false)]
+public BlendedOverlayTexture[]? Layers</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Vintagestory.API.Client.BlendedOverlayTexture.html">BlendedOverlayTexture</a>[]</dt>
     <dd></dd>
   </dl>
 

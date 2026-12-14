@@ -165,8 +165,8 @@ Class HeldAttackDamageMode
 
   <a id="Vintagestory_API_Common_HeldAttackDamageMode__ctor_" data-uid="Vintagestory.API.Common.HeldAttackDamageMode.#ctor*"></a>
 
-  <h3 id="Vintagestory_API_Common_HeldAttackDamageMode__ctor_Vintagestory_API_Common_EnumDamageType_System_String_System_String_System_String___System_String___System_String___System_String___" data-uid="Vintagestory.API.Common.HeldAttackDamageMode.#ctor(Vintagestory.API.Common.EnumDamageType,System.String,System.String,System.String[],System.String[],System.String[],System.String[])">
-  HeldAttackDamageMode(EnumDamageType, string?, string?, string[]?, string[]?, string[]?, string[]?)
+  <h3 id="Vintagestory_API_Common_HeldAttackDamageMode__ctor_Vintagestory_API_Common_EnumDamageType_System_Single_System_String_System_String_System_String___System_String___System_String___System_String___" data-uid="Vintagestory.API.Common.HeldAttackDamageMode.#ctor(Vintagestory.API.Common.EnumDamageType,System.Single,System.String,System.String,System.String[],System.String[],System.String[],System.String[])">
+  HeldAttackDamageMode(EnumDamageType, float, string?, string?, string[]?, string[]?, string[]?, string[]?)
   
   </h3>
 
@@ -174,12 +174,14 @@ Class HeldAttackDamageMode
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public HeldAttackDamageMode(EnumDamageType damageType, string? heldRightReadyAnimation, string? heldTpHitAnimation, string[]? heldTpHitCombo, string[]? heldTpHitComboHigh, string[]? heldTpHitComboMid, string[]? heldTpHitComboLow)</code></pre>
+    <pre><code class="lang-csharp hljs">public HeldAttackDamageMode(EnumDamageType damageType, float attackPowerMultiplier, string? heldRightReadyAnimation, string? heldTpHitAnimation, string[]? heldTpHitCombo, string[]? heldTpHitComboHigh, string[]? heldTpHitComboMid, string[]? heldTpHitComboLow)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>damageType</code> <a class="xref" href="Vintagestory.API.Common.EnumDamageType.html">EnumDamageType</a></dt>
+    <dd></dd>
+    <dt><code>attackPowerMultiplier</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a></dt>
     <dd></dd>
     <dt><code>heldRightReadyAnimation</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd></dd>
@@ -208,6 +210,37 @@ Class HeldAttackDamageMode
 
   <h2 class="section" id="properties">Properties
 </h2>
+
+
+  <a id="Vintagestory_API_Common_HeldAttackDamageMode_AttackPowerMultiplier_" data-uid="Vintagestory.API.Common.HeldAttackDamageMode.AttackPowerMultiplier*"></a>
+
+  <h3 id="Vintagestory_API_Common_HeldAttackDamageMode_AttackPowerMultiplier" data-uid="Vintagestory.API.Common.HeldAttackDamageMode.AttackPowerMultiplier">
+  AttackPowerMultiplier
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public float AttackPowerMultiplier { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
 
 
   <a id="Vintagestory_API_Common_HeldAttackDamageMode_DamageType_" data-uid="Vintagestory.API.Common.HeldAttackDamageMode.DamageType*"></a>

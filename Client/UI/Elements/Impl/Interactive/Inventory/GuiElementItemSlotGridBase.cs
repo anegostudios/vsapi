@@ -1004,7 +1004,7 @@ namespace Vintagestory.API.Client
                 var path = inventory[slotId].Itemstack.Collectible.SourceFilePath;
                 if (path != null)
                 {
-                    api.Gui.OpenLink(path);
+                    api.PlatformUtils.OpenWithDefaultSchemaHandler(path);
                 }
                 return;
             }

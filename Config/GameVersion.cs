@@ -48,7 +48,7 @@ namespace Vintagestory.API.Config
         /// <summary>
         /// Version number in the format: major.minor.revision-[rc/pre.subrevision]
         /// </summary>
-        public const string ShortGameVersion = OverallVersion + "-pre.1";
+        public const string ShortGameVersion = OverallVersion + "-pre.4";
 
         public static EnumReleaseType ReleaseType => GetReleaseType(ShortGameVersion);
 
@@ -70,7 +70,7 @@ namespace Vintagestory.API.Config
         /// <summary>
         /// Version of the Network Protocol
         /// </summary>
-        public const string NetworkVersion = OverallMajorMinor + ".2";
+        public const string NetworkVersion = OverallMajorMinor + ".3";
 
         /// <summary>
         /// Version of the world generator - a change in version will insert a smoothed chunk between old and new version

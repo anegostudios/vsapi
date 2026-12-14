@@ -1898,7 +1898,7 @@ namespace Vintagestory.API.Common
         protected float waveFlagMinY = 9 / 16f;
 
         /// <summary>
-        /// If this block uses drawtype json, this method will be called everytime a chunk containing this block is tesselated.
+        /// If this block uses drawtype json, this method will be called everytime a chunk containing this block is tesselated. Be aware that this method is called in the separate tesselation thread.
         /// </summary>
         /// <param name="sourceMesh"></param>
         /// <param name="lightRgbsByCorner">Emitted light from this block</param>

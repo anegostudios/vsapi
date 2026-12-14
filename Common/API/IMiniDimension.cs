@@ -1,4 +1,4 @@
-﻿using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Common.Entities;
 using Vintagestory.API.MathTools;
 
 #nullable disable
@@ -40,7 +40,7 @@ namespace Vintagestory.API.Common
         FastVec3d GetRenderOffset(float dt);
 
         void SetRenderOffsetY(int offsetY);
-        float[] GetRenderTransformMatrix(float[] currentModelViewMatrix, Vec3d playerPos);
+        float[] GetRenderTransformMatrix(float[] currentModelViewMatrix, Vec3d playerPos, IWorldAccessor world);
         void ReceiveClientChunk(long chunkIndex3d, IWorldChunk chunk, IWorldAccessor world);
         void SetSubDimensionId(int dimensionId);
         void SetSelectionTrackingSubId_Server(int dimensionId);

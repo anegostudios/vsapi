@@ -322,10 +322,6 @@ namespace Vintagestory.API.Common
             for (int j = 0; j < activeAnimCount; j++)
             {
                 RunningAnimation anim = CurAnims[j];
-                if (anim.Animation.PrevNextKeyFrameByFrame == null && anim.Animation.KeyFrames.Length > 0)
-                {
-                    anim.Animation.GenerateAllFrames(RootElements, jointsById, entityForLogging?.Code);
-                }
 
                 if (anim.meta.AnimationSounds != null && anim.meta.AnimationSounds.Length > 0 && onShouldPlaySoundListener != null)
                 {
@@ -366,6 +362,11 @@ namespace Vintagestory.API.Common
                 weightsByAnimation[j] = anim.ElementWeights;
 
                 animVersion = Math.Max(animVersion, anim.Animation.Version);
+
+                if (anim.Animation.PrevNextKeyFrameByFrame == null)
+                {
+                    anim.Animation.GenerateAllFrames(RootElements, jointsById, entityForLogging?.Code);
+                }
 
                 AnimationFrame[] prevNextFrame = anim.Animation.PrevNextKeyFrameByFrame[(int)anim.CurrentFrame % anim.Animation.QuantityFrames];
                 AnimationFrame prevNextFrame0 = prevNextFrame[0];

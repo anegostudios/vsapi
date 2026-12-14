@@ -219,65 +219,77 @@ namespace Vintagestory.API.Common
             }
         }
 
-        public override int[] GetPixelsTransformed(int rot = 0, int mulAlpha = 255)
+        public override unsafe int[] GetPixelsTransformed(int rot = 0, int mulAlpha = 255)
         {
-            int[] bmpPixels = new int[Width * Height];
-            int width = bmp.Width;
-            int height = bmp.Height;
-            FastBitmap fastBitmap = new FastBitmap();
-            fastBitmap.bmp = bmp;
-            int stride = fastBitmap.Stride;
+            SKBitmap sourceBitmap = bmp;
+            int width = sourceBitmap.Width;
+            int height = sourceBitmap.Height;
+            int length = width * height;
+
+            if (rot < 0 || rot % 90 != 0)
+            {
+                throw new ArgumentException("Rotation must be a non-negative multiple of 90 degrees", nameof(rot));
+            }
+            rot %= 360;
+
+            int[] bmpPixels = GC.AllocateUninitializedArray<int>(length);
+            if (length == 0) return bmpPixels;
+
+            byte* source = (byte*)sourceBitmap.GetPixels();
+            int stride = sourceBitmap.RowBytes;
+            int destination = 0;
+
             switch (rot)
             {
                 case 0:
-                {
                     for (int y = 0; y < height; y++)
                     {
-                        fastBitmap.GetPixelRow(width, y * stride, bmpPixels, y * width);
-                    }
-
-                    break;
-                }
-                case 90:
-                {
-                    for (int x = 0; x < width; x++)
-                    {
-                        int baseY = x * height;
-                        for (int y = 0; y < height; y++)
-                        {
-                            bmpPixels[y + baseY] = fastBitmap.GetPixel(width - x - 1, y * stride);
-                        }
-                    }
-
-                    break;
-                }
-                case 180:
-                {
-                    for (int y = 0; y < height; y++)
-                    {
-                        int baseX = y * width;
-                        int yStride = (height - y - 1) * stride;
+                        int* row = (int*)(source + y * stride);
                         for (int x = 0; x < width; x++)
                         {
-                            bmpPixels[x + baseX] = fastBitmap.GetPixel(width - x - 1, yStride);
+                            int color = row[x];
+                            bmpPixels[destination++] = color == 0 ? 0x008F8F8F : color;
                         }
                     }
-
                     break;
-                }
-                case 270:
-                {
-                    for (int x = 0; x < width; x++)
+
+                case 90:           
+                    for (int x = width - 1; x >= 0; x--)
                     {
-                        int baseY = x * height;
+                        byte* pixel = source + x * sizeof(int);
                         for (int y = 0; y < height; y++)
                         {
-                            bmpPixels[y + baseY] = fastBitmap.GetPixel(x, (height - y - 1) * stride);
+                            int color = *(int*)pixel;
+                            bmpPixels[destination++] = color == 0 ? 0x008F8F8F : color;
+                            pixel += stride;
                         }
                     }
-
                     break;
-                }
+                    
+                case 180:
+                    for (int y = height - 1; y >= 0; y--)
+                    {
+                        int* row = (int*)(source + y * stride);
+                        for (int x = width - 1; x >= 0; x--)
+                        {
+                            int color = row[x];
+                            bmpPixels[destination++] = color == 0 ? 0x008F8F8F : color;
+                        }
+                    }
+                    break;
+                    
+                case 270:
+                    for (int x = 0; x < width; x++)
+                    {
+                        byte* pixel = source + (height - 1) * stride + x * sizeof(int);
+                        for (int y = 0; y < height; y++)
+                        {
+                            int color = *(int*)pixel;
+                            bmpPixels[destination++] = color == 0 ? 0x008F8F8F : color;
+                            pixel -= stride;
+                        }
+                    }
+                    break;
             }
 
             if (mulAlpha != 255)
@@ -295,6 +307,7 @@ namespace Vintagestory.API.Common
                 }
             }
 
+            GC.KeepAlive(sourceBitmap);
             return bmpPixels;
         }
 

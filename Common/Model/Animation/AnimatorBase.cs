@@ -296,6 +296,31 @@ namespace Vintagestory.API.Common
             animData.StartFrameOnce = 0;
         }
 
+        public void RestoreAnimationStates(RunningAnimation[] sourceAnimations)
+        {
+            foreach (var source in sourceAnimations)
+            {
+                if (source == null || (!source.Active && !source.Running)) continue;
+
+                var target = GetAnimationState(source.Animation.Code);
+                if (target == null || ReferenceEquals(source, target)) continue;
+
+                AnimNowActive(target, source.meta);
+
+                target.Active = source.Active;
+                target.Running = source.Running;
+                target.CurrentFrame = source.CurrentFrame;
+                target.Iterations = source.Iterations;
+                target.EasingFactor = source.EasingFactor;
+                target.BlendedWeight = source.BlendedWeight;
+                target.ShouldRewind = source.ShouldRewind;
+                target.ShouldPlayTillEnd = source.ShouldPlayTillEnd;
+                target.NowPlaying = source.NowPlaying;
+                target.TimeScale = source.TimeScale;
+                target.SoundPlayedAtIteration = source.SoundPlayedAtIteration == null ? null : (int[])source.SoundPlayedAtIteration.Clone();
+            }
+        }
+
         protected abstract void calculateMatrices(float dt);
 
         /// <summary>

@@ -6,8 +6,6 @@ using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
 
-#nullable disable
-
 namespace Vintagestory.API.Client
 {
     /// <summary>
@@ -22,13 +20,19 @@ namespace Vintagestory.API.Client
         /// The path to the texture to use as an overlay.
         /// </summary>
         [DocumentAsJson("Required")]
-        public AssetLocation Base;
+        public required AssetLocation Base;
 
         /// <summary>
         /// The type of blend for each pixel.
         /// </summary>
         [DocumentAsJson("Optional", "Normal")]
         public EnumColorBlendMode BlendMode;
+
+        /// <summary>
+        /// For making the texture more transparent
+        /// </summary>
+        [DocumentAsJson("Optional", "255")]
+        public int Alpha = 255;
 
         /// <summary>
         /// Offsets texture by X axis by set amount of pixels.<br/>
@@ -45,34 +49,29 @@ namespace Vintagestory.API.Client
         public short OffsetY;
 
         /// <summary>
-        /// Index of overlay this overlay will be applied to.<br/>
-        /// Value of '0' targets base texture.<br/>
-        /// Cannot be equal or higher than index of overlay it is specified in.<br/>
-        /// Cannot target overlays with indexes '16' or higher.
+        /// Overlays to be applied to this overlay, before this overlay is itself applied.
+        /// Essentially it makes this into a layer group instead of a single layer.
         /// </summary>
-        [DocumentAsJson("Optional", "0")]
-        public byte AppliedTo;
+        [DocumentAsJson("Optional", "None")]
+        public BlendedOverlayTexture[]? Layers;
 
-        [DocumentAsJson("Optional", "255")]
-        public int Alpha = 255;
+        /// <summary> Shifts the color of the texture. Equivalent to an additional layer of this color set to "grain merge" blend mode. </summary>
+        public VSColor ColorShift = new VSColor(0xFF808080);
 
         public int PackBlending()
         {
-            if ((byte)BlendMode > 15) throw new ArgumentOutOfRangeException(nameof(BlendMode));
-            if (AppliedTo > 15) throw new ArgumentOutOfRangeException(nameof(AppliedTo));
+            if ((int)BlendMode > 255) throw new ArgumentOutOfRangeException(nameof(BlendMode));
             if (OffsetX < -2048 || OffsetX > 2047) throw new ArgumentOutOfRangeException(nameof(OffsetX));
             if (OffsetY < -2048 || OffsetY > 2047) throw new ArgumentOutOfRangeException(nameof(OffsetY));
 
-            return ((byte)BlendMode & 0xF)
-                 | ((AppliedTo & 0xF) << 4)
+            return ((byte)BlendMode & 0xFF)
                  | ((OffsetX & 0xFFF) << 8)
                  | ((OffsetY & 0xFFF) << 20);
         }
 
         public void UnpackBlending(int packed)
         {
-            BlendMode = (EnumColorBlendMode)(packed & 0xF);
-            AppliedTo = (byte)((packed >> 4) & 0xF);
+            BlendMode = (EnumColorBlendMode)(packed & 0xFF);
 
             int offsetX = (packed >> 8) & 0xFFF;
             if ((offsetX & 0x800) != 0) offsetX -= 0x1000; // processing sign correctly
@@ -81,22 +80,17 @@ namespace Vintagestory.API.Client
             OffsetY = (short)(packed >> 20); // no need to process sign, cause it is located in top bits
         }
 
-        public static (EnumColorBlendMode blendMode, int offsetX, int offsetY, int appliedTo) UnpackBlendingToTuple(int packed)
-        {
-            EnumColorBlendMode blendMode = (EnumColorBlendMode)(packed & 0xF);
-            int appliedTo = (packed >> 4) & 0xF;
-
-            int offsetX = (packed >> 8) & 0xFFF;
-            if ((offsetX & 0x800) != 0) offsetX -= 0x1000;  // processing sign correctly
-
-            int offsetY = packed >> 20; // no need to process sign, cause it is located in top bits
-
-            return (blendMode, offsetX, offsetY, appliedTo);
-        }
 
         public BlendedOverlayTexture Clone()
         {
-            return new BlendedOverlayTexture() { Base = this.Base.Clone(), BlendMode = BlendMode, OffsetX = OffsetX, OffsetY = OffsetY, AppliedTo = AppliedTo, Alpha = Alpha };
+            return new BlendedOverlayTexture() {
+                Base = this.Base.Clone(),
+                BlendMode = BlendMode,
+                Alpha = Alpha,
+                ColorShift = ColorShift,
+                OffsetX = OffsetX, OffsetY = OffsetY,
+                Layers = Layers?.Select(layer => layer.Clone()).ToArray(),
+            };
         }
 
         public override bool Equals(object obj)
@@ -104,15 +98,25 @@ namespace Vintagestory.API.Client
             return obj is BlendedOverlayTexture other
                 && BlendMode == other.BlendMode
                 && Alpha == other.Alpha
+                && ColorShift.AsInt == other.ColorShift.AsInt
                 && OffsetX == other.OffsetX
                 && OffsetY == other.OffsetY
-                && AppliedTo == other.AppliedTo
+                && (Layers == null ? other.Layers == null : other.Layers != null && Layers.SequenceEqual(other.Layers))
                 && (Base == null ? other.Base == null : Base.Equals(other.Base));
         }
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Base, BlendMode, Alpha, OffsetX, OffsetY, AppliedTo);
+            int hash = HashCode.Combine(Base, BlendMode, Alpha, OffsetX, OffsetY, ColorShift);
+
+            if (Layers == null) return hash;
+
+            for (int i = 0; i < Layers.Length; ++i)
+            {
+                hash = HashCode.Combine(hash, Layers[i].GetHashCode());
+            }
+
+            return hash;
         }
 
         public static bool operator ==(BlendedOverlayTexture a, BlendedOverlayTexture b)
@@ -127,18 +131,57 @@ namespace Vintagestory.API.Client
 
         public override string ToString()
         {
-            return Base.ToString() + "-b" + PackBlending() + "-a" + Alpha;
+            StringBuilder sb = new StringBuilder();
+            ToString(sb);
+            return sb.ToString();
         }
 
         public void ToString(StringBuilder sb)
         {
-            sb.Append(Base.ToString());
-            sb.Append("-b");
-            sb.Append(PackBlending());
-            sb.Append("-a");
-            sb.Append(Alpha);
+            ToString(sb, 0);
+        }
+
+        private void ToString(StringBuilder sb, int depth)
+        {
+            for (int i = 0; i < depth; ++i)
+            {
+                sb.Append("  ");
+            }
+            sb.Append(Base.ToShortString());
+            if (BlendMode != EnumColorBlendMode.Normal)
+            {
+                sb.Append("-b");
+                sb.Append(BlendMode);
+            }
+            if (Alpha != 255)
+            {
+                sb.Append("-a");
+                sb.Append(Alpha);
+            }
+            if (ColorShift.AsUInt != 0xFF808080)
+            {
+                sb.Append("-");
+                sb.Append(ColorShift.AsUInt.ToString("X8"));
+            }
+            if (OffsetX != 0 || OffsetY != 0)
+            {
+                sb.Append("-o");
+                sb.Append(OffsetX);
+                sb.Append(',');
+                sb.Append(OffsetY);
+            }
+            if (Layers != null)
+            {
+                for (int i = 0; i < Layers.Length; ++i)
+                {
+                    sb.Append("\n");
+                    Layers[i].ToString(sb, depth + 1);
+                }
+            }
         }
     }
+
+#nullable disable
 
     /// <summary>
     /// Holds data about a texture. Also allows textures to be overlayed on top of one another.
@@ -182,6 +225,7 @@ namespace Vintagestory.API.Client
         public const string AlphaSeparatorRegexSearch = @"å\d+";
         public const string OverlaysSeparator = "++";
         public const char BlendmodeSeparator = '~';
+        public const char ColorShiftSeparator = '#'; 
 
         /// <summary>
         /// The basic texture for this composite texture
@@ -246,6 +290,9 @@ namespace Vintagestory.API.Client
         [DocumentAsJson("Optional", "255")]
         public int Alpha = 255;
 
+        /// <summary> Shifts the color of the texture. Equivalent to an additional layer of this color set to "grain merge" blend mode. </summary>
+        public VSColor ColorShift = new VSColor(0xFF808080);
+
         [ThreadStatic]    // Lovely ThreadStatic will automatically dispose of any dictionary created on a separate thread (if the thread is disposed of)
         public static Dictionary<AssetLocation, CompositeTexture> basicTexturesCache;
         [ThreadStatic]
@@ -294,78 +341,32 @@ namespace Vintagestory.API.Client
         /// <returns></returns>
         public CompositeTexture Clone()
         {
-            CompositeTexture[] alternatesClone = null;
-
-            if (Alternates != null)
-            {
-                alternatesClone = new CompositeTexture[Alternates.Length];
-                for (int i = 0; i < alternatesClone.Length; i++)
-                {
-                    alternatesClone[i] = Alternates[i].CloneWithoutAlternates();
-                }
-            }
-
-            CompositeTexture[] tilesClone = null;
-            if (Tiles != null)
-            {
-                tilesClone = new CompositeTexture[Tiles.Length];
-                for (int i = 0; i < tilesClone.Length; i++)
-                {
-                    tilesClone[i] = tilesClone[i].CloneWithoutAlternates();
-                }
-            }
-
-            CompositeTexture ct = new CompositeTexture()
+            return new CompositeTexture()
             {
                 Base = Base.Clone(),
-                Alternates = alternatesClone,
-                Tiles = tilesClone,
+                Alternates = Alternates?.Select(x => x.CloneWithoutAlternates()).ToArray(),
+                BlendedOverlays = BlendedOverlays?.Select(x => x.Clone()).ToArray(),
                 Rotation = Rotation,
                 Alpha = Alpha,
-                TilesWidth = TilesWidth
+                ColorShift = ColorShift,
+                Tiles = Tiles?.Select(x => x.CloneWithoutAlternates()).ToArray(),
+                TilesWidth = TilesWidth,
             };
-
-            if (BlendedOverlays != null)
-            {
-                ct.BlendedOverlays = new BlendedOverlayTexture[BlendedOverlays.Length];
-                for (int i = 0; i < ct.BlendedOverlays.Length; i++)
-                {
-                    ct.BlendedOverlays[i] = BlendedOverlays[i].Clone();
-                }
-            }
-
-            return ct;
         }
 
-        internal CompositeTexture CloneWithoutAlternates()
+        public CompositeTexture CloneWithoutAlternates()
         {
-            CompositeTexture ct = new CompositeTexture()
+            return new CompositeTexture()
             {
                 Base = Base.Clone(),
+                Alternates = null,
+                BlendedOverlays = BlendedOverlays?.Select(x => x.Clone()).ToArray(),
                 Rotation = Rotation,
                 Alpha = Alpha,
-                TilesWidth = TilesWidth
+                ColorShift = ColorShift,
+                Tiles = Tiles?.Select(x => x.CloneWithoutAlternates()).ToArray(),
+                TilesWidth = TilesWidth,
             };
-
-            if (BlendedOverlays != null)
-            {
-                ct.BlendedOverlays = new BlendedOverlayTexture[BlendedOverlays.Length];
-                for (int i = 0; i < ct.BlendedOverlays.Length; i++)
-                {
-                    ct.BlendedOverlays[i] = BlendedOverlays[i].Clone();
-                }
-            }
-
-            if (Tiles != null)
-            {
-                ct.Tiles = new CompositeTexture[Tiles.Length];
-                for (int i = 0; i < ct.Tiles.Length; i++)
-                {
-                    ct.Tiles[i] = ct.Tiles[i].CloneWithoutAlternates();
-                }
-            }
-
-            return ct;
         }
 
         /// <summary>
@@ -516,6 +517,11 @@ namespace Vintagestory.API.Client
                 bct.BakedName.Path += "" + AlphaSeparator + ct.Alpha;
             }
 
+            if (ct.ColorShift.AsUInt != 0xFF808080)
+            {
+                bct.BakedName.Path += "" + ColorShiftSeparator + ct.ColorShift.AsUInt;
+            }
+
             if (ct.BlendedOverlays != null)
             {
                 bct.TextureFilenames = new AssetLocation[ct.BlendedOverlays.Length + 1];
@@ -533,6 +539,11 @@ namespace Vintagestory.API.Client
                             throw new Exception("Texture definition " + bov.Base + " has an alpha value outside the 0..255 range.");
                         }
                         bct.BakedName.Path += AlphaSeparator + bov.Alpha.ToString();
+                    }
+
+                    if (ct.ColorShift.AsUInt != 0xFF808080)
+                    {
+                        bct.BakedName.Path += "" + ColorShiftSeparator + bov.ColorShift.AsUInt;
                     }
                 }
             }
@@ -601,49 +612,37 @@ namespace Vintagestory.API.Client
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-
-            sb.Append(Base.ToString());
-            sb.Append("@");
-            sb.Append(Rotation);
-            sb.Append("a");
-
-            sb.Append(Alpha);
-            if (Alternates != null)
-            {
-                sb.Append("alts:");
-                foreach (var val in Alternates)
-                {
-                    val.ToString(sb);
-                    sb.Append(",");
-                }
-            }
-            if (BlendedOverlays != null)
-            {
-                sb.Append("ovs:");
-                foreach (var val in BlendedOverlays)
-                {
-                    val.ToString(sb);
-                    sb.Append(",");
-                }
-            }
+            ToString(sb);
 
             return sb.ToString();            
         }
 
         public void ToString(StringBuilder sb)
         {
-            sb.Append(Base.ToString());
-            sb.Append("@");
-            sb.Append(Rotation);
-            sb.Append("a");
+            sb.Append(Base.ToShortString());
 
-            sb.Append(Alpha);
+            if (Rotation != 0)
+            {
+                sb.Append("@");
+                sb.Append(Rotation);
+            }
+            if (Alpha != 255)
+            {
+                sb.Append("-a");
+                sb.Append(Alpha);
+            }
+            if (ColorShift.AsUInt != 0xFF808080)
+            {
+                sb.Append("-");
+                sb.Append(ColorShift.AsUInt.ToString("X8"));
+            }
+
             if (Alternates != null)
             {
                 sb.Append("alts:");
                 foreach (var val in Alternates)
                 {
-                    sb.Append(val.ToString());
+                    val.ToString(sb);
                     sb.Append(",");
                 }
             }
@@ -652,7 +651,7 @@ namespace Vintagestory.API.Client
                 sb.Append("ovs:");
                 foreach (var val in BlendedOverlays)
                 {
-                    sb.Append(val.ToString());
+                    val.ToString(sb);
                     sb.Append(",");
                 }
             }

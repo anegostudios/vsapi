@@ -529,7 +529,7 @@ namespace Vintagestory.API.Client
         /// <param name="radius">The radius of the corner of the rectangle (default: -1)</param>
         public void ElementRoundRectangle(Context ctx, ElementBounds bounds, bool isBackground = false, double radius = -1)
         {
-            if (radius == -1) radius = GuiStyle.ElementBGRadius;
+            if (radius == -1) radius = scaled(GuiStyle.ElementBGRadius);
             if (isBackground)
             {
                 RoundRectangle(ctx, bounds.bgDrawX, bounds.bgDrawY, bounds.OuterWidth, bounds.OuterHeight, radius);

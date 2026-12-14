@@ -239,7 +239,7 @@ namespace Vintagestory.API.Client
                 {
                     if (parts[0].StartsWithOrdinal("http"))   // No need to check for https because "https" starts with "http"
                     {
-                        api.Gui.OpenLink(Href);
+                        api.Gui.PromptOpenWithDefaultWebBrowser(Href);
                     }
                 }
             }
